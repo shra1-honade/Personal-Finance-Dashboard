@@ -1,6 +1,6 @@
 # Personal Finance Dashboard — Design
 
-Status: **draft v0.1**. Open questions at the bottom.
+Status: **draft v0.1**. Open questions at the bottom. Living project state (progress, decisions, owner profile) is in [`context/`](../context/README.md).
 
 ## 1. Goals
 
@@ -96,6 +96,7 @@ Chart conventions: one axis only, fixed categorical slots (income = slot 1 blue,
 |---|---|
 | **M0 (this PR)** | Scaffold, schema, demo provider + seed, ingest, 3 widgets, transactions page, Plaid routes (untested against sandbox) |
 | **M1** | Verify Plaid sandbox end to end; scheduled sync (daily); re-auth (`ITEM_LOGIN_REQUIRED`) banner |
+| **M1.5** | **Insights** (see `context/inspiration.md`): savings rate, recurring-charge audit, unusual-spending callouts |
 | **M2** | Password gate; category override UI; rules (“merchant contains X → category Y”) |
 | **M3** | Budgets widget + table; CSV/OFX import provider |
 | **M4** | Drag-and-drop dashboard layout; recurring/subscription detection; Docker image published |
