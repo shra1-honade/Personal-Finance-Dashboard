@@ -38,7 +38,7 @@ Why Next.js + SQLite: one language and one deployable, and Server Components can
 | `accounts` | Checking, card, loan… | `external_id` unique per item; `kind` = `asset`/`liability`; balance in cents |
 | `balance_snapshots` | Net-worth history | PK `(account_id, date)`, one row per account per day, upserted on each sync |
 | `categories` | Taxonomy | Seeded from Plaid's *personal_finance_category* primaries; `kind` = `income`/`expense`/`transfer` |
-| `transactions` | Ledger | `external_id` unique; `amount_cents`; `category` plus `category_override`; `pending` |
+| `transactions` | Ledger | `external_id` unique; `amount_cents`; `category` plus `category_override`; `category_detailed` (lowest level); `pending` |
 | `dashboard_widgets` | Layout | `type`, `position`, `config` (JSON) |
 
 ### Sign conventions (the important part)
@@ -80,9 +80,24 @@ interface WidgetDefinition<Config, Data> {
 
 - `load` runs on the server and returns **serializable** data. Widgets never touch the DB from the browser.
 - To add a widget, create `src/widgets/<name>/`, export a definition, and add one line to `registry.ts`.
-- v0.1 ships **Net worth** (hero number plus 12-month line), **Spending by category** (this month, bars) and **Cash flow** (income vs expenses, 6 months).
+- v0.1 ships **Net worth** (hero number plus 12-month line), **Per paycheck** (biweekly periods: income, spending, left over, moved to savings, rate), **Spending by category** (this month; expands to detailed categories) and **Cash flow** (income vs expenses, 6 months).
 
 Chart conventions: one axis only, fixed categorical slots (income = slot 1 blue, expenses = slot 2 orange), tooltips on every chart, and a table view as an accessibility fallback (roadmap).
+
+## 5b. Ask (chat UI)
+
+`/chat` → `POST /api/chat` → `src/chat/agent.ts`, which runs the SDK tool runner (`claude-opus-5-5`, adaptive thinking). The tools in `src/chat/tools.ts` are plain read-only functions over the local DB, returning dollars:
+
+| Tool | Answers |
+|---|---|
+| `get_accounts` | What accounts and balances do I have? |
+| `spending_breakdown` | Spending by category, detailed category, merchant or account, with drill-down |
+| `search_transactions` | Find specific charges (merchant, card, amount, date) |
+| `get_pay_periods` | Per-paycheck income, spending, left over, saved |
+| `monthly_cash_flow` | Month-by-month income vs. spending |
+| `run_sql` | Anything else: separate **read-only** SQLite connection, one SELECT, 200-row cap |
+
+Tool results go to the Claude API only for the question asked. Chat history is kept only in the browser.
 
 ## 6. Security
 

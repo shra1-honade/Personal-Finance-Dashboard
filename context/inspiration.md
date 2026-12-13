@@ -12,13 +12,14 @@ Status: ✅ built · 🟡 partial · ⬜ planned · ❌ dropped
 | 2 | Income vs. expenses, "are you saving?" | *Cash flow* widget, monthly net; transfers excluded so card payments don't double-count | transactions | ✅ |
 | 3 | Net worth snapshot | *Net worth* widget with 12-month history | balances | ✅ |
 | 4 | Budget framework (e.g. 50/30/20 needs/wants/savings) | Map categories → needs/wants/savings and show the owner's actual split vs. their **chosen** target (not always 50/30/20) | categories + mapping | ⬜ |
-| 5 | Savings rate | `(income − expenses) / income`, trailing 3 and 12 months, against the owner's goal | transactions | ⬜ |
+| 5 | Savings rate | **Per paycheck** (biweekly): income, spending, left over, moved to savings, rate. *Per paycheck* widget + `get_pay_periods` chat tool | transactions | 🟡 (no goal yet) |
 | 6 | Subscription / recurring-charge audit | Detect same merchant at a ~monthly cadence with a similar amount; flag new ones, price increases and unused ones | transactions | ⬜ |
 | 7 | "Unusual spending" callouts | Category this month vs. its trailing 3-month average; single charges that are outliers for that merchant | transactions | ⬜ |
 | 8 | Emergency fund check (3–6 months of expenses) | Liquid savings ÷ average monthly *essential* expenses = months of runway | balances + #4 mapping | ⬜ |
 | 9 | Debt payoff plan (avalanche vs. snowball) | Order liabilities by APR or by balance; show payoff dates and interest saved | Plaid Liabilities product (APR) | ⬜ |
 | 10 | Goal planning ("save $X by date") | Goals with target and date; required monthly contribution; on-track or behind | user input | ⬜ |
-| 11 | Plain-English summary + 3 actionable tips | *Insights* card: rule-based findings first; optional Claude-written monthly summary from **aggregates only** (no raw transactions sent) | all of the above | ⬜ |
+| 11 | Plain-English answers + actionable tips | **Ask page (chat UI)**: Claude answers questions using local read-only tools over the owner's data, down to detailed category and merchant. Proactive *Insights* card still planned | all of the above | 🟡 (chat ✅, insights card ⬜) |
+| 13 | "Where did it go?" at any depth | Spending widget expands each category to its detailed categories; chat groups by detailed category or merchant | Plaid PFC detailed | ✅ |
 | 12 | Merchant cleanup ("AMZN MKTP US*2K3…" → Amazon) | Plaid `merchant_name`, then user rules ("description contains X → merchant/category Y") | transactions | 🟡 (Plaid only) |
 
 ## Tailoring principles

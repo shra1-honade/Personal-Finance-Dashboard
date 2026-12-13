@@ -20,10 +20,12 @@ export function openDb(file: string): DB {
   return db;
 }
 
+export const dbPath = () => process.env.DATABASE_PATH ?? "./data/finance.db";
+
 const globalForDb = globalThis as unknown as { __db?: DB };
 
 /** Process-wide singleton (survives Next.js dev hot reloads). */
 export function getDb(): DB {
-  globalForDb.__db ??= openDb(process.env.DATABASE_PATH ?? "./data/finance.db");
+  globalForDb.__db ??= openDb(dbPath());
   return globalForDb.__db;
 }

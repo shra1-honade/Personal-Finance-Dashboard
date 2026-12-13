@@ -39,5 +39,7 @@ Never write real financial data into the repo, context included: no account numb
 - Categories with `kind = 'transfer'` are excluded from income, spending and cash flow.
 - `src/sync/ingest.ts` is the only writer for provider data.
 - Widgets: server `load()` returns serializable data, and a `"use client"` `Component` renders it. Register new widgets in `src/widgets/registry.ts`.
+- Chat tools live in `src/chat/tools.ts` as plain, read-only, unit-tested functions that return dollars. Wrap new ones in `src/chat/agent.ts`.
+- Pay-period logic is in `src/finance/pay-periods.ts`; spending grouping is in `src/finance/spending.ts`. Widgets and chat share these.
 - Plaid SDK is **v52+** (`PlaidClient`, `client.transactions.sync(...)`), not the legacy `PlaidApi`.
 - Before committing, run `npm run typecheck && npm test`. After a schema change, run `npm run db:generate`.

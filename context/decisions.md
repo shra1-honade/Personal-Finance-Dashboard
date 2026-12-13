@@ -2,6 +2,16 @@
 
 Newest first. Format: **decision**, why, alternatives considered.
 
+### 2026-12-13: Chat UI uses the Messages API tool runner, with tools running locally
+`/chat` → `/api/chat` → `client.beta.messages.toolRunner` (model `claude-opus-5-5`, adaptive thinking, effort `medium`, server-side refusal fallback). Tools are read-only functions over the local SQLite file: accounts, spending breakdown, transaction search, pay periods, monthly cash flow, plus a guarded `run_sql` (separate read-only connection, single SELECT, 200 rows). Why: the data stays on the owner's box, and only the tool results a question needs are sent to the API. Alternative: Managed Agents (rejected for now: it keeps session history on Anthropic's servers, which conflicts with the self-hosted privacy goal).
+**Supersedes the earlier "aggregates only" rule for the chat**: answering transaction-level questions needs transaction-level tool results. Chat history lives only in the browser tab.
+
+### 2026-12-13: Budget around the paycheck, not the month
+Paydays are detected from `INCOME_WAGES` deposits (falling back to large income deposits). A pay period runs from payday to the day before the next payday. "Left over" = income − expenses; "moved to savings" = transfers landing in savings-subtype accounts. Why: the owner is paid biweekly and saves per paycheck.
+
+### 2026-12-13: Store Plaid's detailed category (`category_detailed`)
+This gives tracking at the lowest level. The top-level `category` still drives kind (income/expense/transfer). Migration `0001`.
+
 ### 2026-12-13: Context folder plus CLAUDE.md as project memory
 Claude reads `context/` every session and updates it alongside the code. Why: work spans many sessions, and re-explaining context is costly. Alternative: a long DESIGN.md only (rejected: mixes stable design with fast-changing state).
 

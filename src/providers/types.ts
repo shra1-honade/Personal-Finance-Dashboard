@@ -22,6 +22,7 @@ export interface NormalizedTxn {
   merchant?: string | null;
   description: string;
   category: string;      // category slug; unknown values fall back to OTHER
+  categoryDetailed?: string | null; // e.g. FOOD_AND_DRINK_COFFEE
   pending: boolean;
 }
 

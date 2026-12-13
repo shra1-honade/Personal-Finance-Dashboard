@@ -50,6 +50,7 @@ export function ingest(db: DB, item: Item, result: SyncResult, now = new Date())
         accountId, externalId: t.externalId, date: t.date, amountCents: t.amountCents,
         merchant: t.merchant ?? null, description: t.description, pending: t.pending,
         category: CATEGORY_SLUGS.has(t.category) ? t.category : "OTHER",
+        categoryDetailed: t.categoryDetailed ?? null,
       };
     };
 
@@ -59,7 +60,8 @@ export function ingest(db: DB, item: Item, result: SyncResult, now = new Date())
       tx.insert(transactions).values(row).onConflictDoUpdate({
         target: transactions.externalId,
         set: { accountId: row.accountId, date: row.date, amountCents: row.amountCents, merchant: row.merchant,
-               description: row.description, category: row.category, pending: row.pending },
+               description: row.description, category: row.category,
+               categoryDetailed: row.categoryDetailed, pending: row.pending },
       }).run();
     }
 

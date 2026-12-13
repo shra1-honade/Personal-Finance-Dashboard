@@ -1,0 +1,1 @@
+ALTER TABLE `transactions` ADD `category_detailed` text;

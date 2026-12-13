@@ -13,6 +13,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/" className="font-semibold">Finance</Link>
             <Link href="/" className="text-[var(--text-secondary)] hover:text-[var(--text-primary)]">Dashboard</Link>
             <Link href="/transactions" className="text-[var(--text-secondary)] hover:text-[var(--text-primary)]">Transactions</Link>
+            <Link href="/chat" className="text-[var(--text-secondary)] hover:text-[var(--text-primary)]">Ask</Link>
           </nav>
         </header>
         <main className="mx-auto max-w-6xl px-6 py-8">{children}</main>

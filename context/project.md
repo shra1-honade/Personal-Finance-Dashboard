@@ -9,6 +9,8 @@
 ## Scope (v1)
 - Plaid bank sync (with CSV import as a fallback provider)
 - Dashboard of pluggable widgets
+- **Ask (chat UI)**: questions answered by Claude from the owner's own data, via local read-only tools
+- **Paycheck-centric** budgeting (biweekly pay, saving after each paycheck)
 - **Insights**: Claude-style observations and recommendations computed from the owner's transactions (see `inspiration.md`)
 - Single user, LAN or reverse-proxy deployment
 

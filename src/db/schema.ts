@@ -58,6 +58,8 @@ export const transactions = sqliteTable("transactions", {
   merchant: text("merchant"),
   description: text("description").notNull(),
   category: text("category").notNull().references(() => categories.slug),
+  /** Finest-grained label from the source, e.g. Plaid PFC detailed FOOD_AND_DRINK_RESTAURANT. */
+  categoryDetailed: text("category_detailed"),
   /** User's override; survives re-syncs. Effective = COALESCE(override, category). */
   categoryOverride: text("category_override").references(() => categories.slug),
   pending: integer("pending", { mode: "boolean" }).notNull().default(false),

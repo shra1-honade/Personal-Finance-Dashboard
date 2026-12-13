@@ -102,6 +102,10 @@ describe("demo provider", () => {
   it("ingests 12 months and yields a 12-point net-worth series", () => {
     ingest(db, item, generateDemo(now), now);
     expect(loadNetWorth({ db, now }, { months: 12 }).series).toHaveLength(12);
-    expect(loadCashFlow({ db, now }, { months: 6 }).months.slice(0, -1).every((m) => m.incomeCents === 1_240_000)).toBe(true);
+    // Biweekly: every complete month has 2 or 3 paychecks of $3,100 (+ small savings interest).
+    for (const m of loadCashFlow({ db, now }, { months: 6 }).months.slice(0, -1)) {
+      const paychecks = Math.floor(m.incomeCents / 310_000);
+      expect([2, 3]).toContain(paychecks);
+    }
   });
 });

@@ -25,6 +25,7 @@
   },
   "homepage": "https://github.com/shra1-honade/personal-finance-dashboard#readme",
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
     "better-sqlite3": "^13.2.0",
     "drizzle-orm": "^0.45.4",
     "next": "^16.5.1",

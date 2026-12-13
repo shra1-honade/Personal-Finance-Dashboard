@@ -1,20 +1,22 @@
 # Progress
 
-_Last updated: 2026-12-13_
+_Last updated: 2026-12-13 (session 3)_
 
 ## Done
 - **2026-12-12 · M0 scaffold**: schema and migration, atomic ingest, demo provider (12 months), Plaid provider (untested), widgets (net worth, spending by category, cash flow), transactions page, 18 tests, Docker, CI. Branch `ccr-565f3527-4qvw2d`.
 - **2026-12-13 · Context system**: `context/` folder plus CLAUDE.md read and update rules; inspiration feature map.
 
+- **2026-12-13 · Tailored to the owner**: detailed categories (`category_detailed` + drill-down), *Per paycheck* widget (biweekly periods, moved to savings, savings rate, pace vs. average), **Ask page** (chat with Claude over local read-only tools), demo data reshaped to Chase / SoFi / Capital One / Amex with biweekly pay and per-paycheck savings. 24 tests.
+
 ## In progress
 - Nothing.
 
 ## Next (proposed order)
-1. **M1: Verify Plaid in sandbox end to end** (needs the owner's Plaid sandbox keys), plus daily scheduled sync.
-2. **Insights engine (inspiration #5, #6, #7)**: savings rate, recurring-charge detection, unusual-spending callouts, as an *Insights* widget. Pure SQL and TS, testable on demo data.
-3. **Budget split (#4)**: needs/wants/savings mapping, with the target chosen by the owner.
-4. Category override UI and merchant rules (#12).
-5. Password gate (M2).
+1. **Try the Ask page with real Claude credentials** (`ant auth login` or `ANTHROPIC_API_KEY`); tune the system prompt from real questions. Consider streaming responses.
+2. **M1: Verify Plaid in sandbox end to end** (owner's Plaid sandbox keys), connecting Chase, SoFi, Capital One and Amex, plus daily scheduled sync.
+3. **Per-paycheck savings goal**: owner sets a target; the widget and chat show on track or behind.
+4. **Subscription audit (#6)** and **unusual-spending callouts (#7)**, as chat tools and an Insights card.
+5. Category override UI and merchant rules (#12); password gate (M2).
 
 ## Open questions (move answers to decisions.md or user-profile.md)
 1. Plaid: sandbox only, or approved for Production?
@@ -23,8 +25,10 @@ _Last updated: 2026-12-13_
 4. Hosting target?
 5. Which inspiration items matter most? (see `inspiration.md`)
 6. Was the inspiration a specific Claude feature or artifact? If so, link it.
+7. Savings target per paycheck? Account types at Chase and SoFi? (see user-profile.md)
 
 ## Known gaps
 - Plaid flow not run against the sandbox (no keys; plaid.com is blocked in the cloud sandbox).
 - No auth yet; don't expose the app publicly.
-- Cash-flow legend lists Expenses before Income (Recharts sorting); cosmetic.
+- Ask page not yet exercised against the live Claude API (no credentials in the cloud sandbox). The tools are unit-tested; the missing-credentials path is verified.
+- Chat replies arrive in one piece (no streaming yet).

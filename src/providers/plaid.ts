@@ -46,6 +46,7 @@ export function normalizeTxn(t: Plaid.Transaction): NormalizedTxn {
     amountCents: -toCents(t.amount),
     merchant: t.merchant_name ?? null, description: t.name ?? "",
     category: t.personal_finance_category?.primary ?? "OTHER",
+    categoryDetailed: t.personal_finance_category?.detailed ?? null,
     pending: t.pending,
   };
 }

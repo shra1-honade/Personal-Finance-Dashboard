@@ -5,6 +5,8 @@ A self-hosted personal finance dashboard with Plaid and pluggable widgets.
 - **Your data, your box.** One container and one SQLite file.
 - **Bank sync through Plaid**, behind a provider interface (demo and CSV are providers too).
 - **Pluggable widgets.** Each one is a folder with a server-side `load()` and a client `Component`.
+- **Ask your money.** A chat page where Claude answers from your own transactions, down to the merchant.
+- **Paycheck-first.** Biweekly pay periods: what came in, what went out, what you saved.
 - **Money math you can trust.** Integer cents, one sign convention, and transfers never count as spending.
 
 ![Dashboard](docs/dashboard.png)
@@ -17,6 +19,8 @@ cp .env.example .env          # set ENCRYPTION_KEY (openssl rand -base64 32), Pl
 npm run seed                  # 12 months of demo data
 npm run dev                   # http://localhost:3000
 ```
+
+To use **Ask**, run `ant auth login` once (or set `ANTHROPIC_API_KEY` in `.env`). Tools run locally, and only the results a question needs are sent to Claude.
 
 To connect a real bank, set `PLAID_CLIENT_ID` and `PLAID_SECRET` (`PLAID_ENV=sandbox` to start), then click **Connect bank**.
 In sandbox, log in with `user_good` / `pass_good`.
