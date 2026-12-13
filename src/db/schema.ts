@@ -77,3 +77,10 @@ export const dashboardWidgets = sqliteTable("dashboard_widgets", {
 export type Item = typeof items.$inferSelect;
 export type Account = typeof accounts.$inferSelect;
 export type Transaction = typeof transactions.$inferSelect;
+
+/** Owner preferences (key → JSON value), e.g. savings_target. Lives in the local DB, not the repo. */
+export const settings = sqliteTable("settings", {
+  key: text("key").primaryKey(),
+  value: text("value", { mode: "json" }).$type<unknown>().notNull(),
+  updatedAt: text("updated_at").notNull().default(sql`(datetime('now'))`),
+});

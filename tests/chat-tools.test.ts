@@ -6,8 +6,9 @@ import { openDb, type DB } from "@/db/client";
 import { items } from "@/db/schema";
 import { ingest } from "@/sync/ingest";
 import { generateDemo } from "@/providers/demo";
-import { payPeriods } from "@/finance/pay-periods";
-import { getAccounts, runReadOnlySql, searchTransactions, spendingBreakdown } from "@/chat/tools";
+import { currentBudget, payPeriods } from "@/finance/pay-periods";
+import { getSavingsTarget, setSavingsTarget } from "@/finance/settings";
+import { getAccounts, getPayPeriods, runReadOnlySql, searchTransactions, spendingBreakdown } from "@/chat/tools";
 import { loadSpending } from "@/widgets/spending-by-category/load";
 
 const now = new Date("2026-12-12T12:00:00Z");
@@ -34,6 +35,40 @@ describe("pay periods", () => {
     expect(p.every((x) => x.movedToSavingsCents === 75_000)).toBe(true);
     // Savings transfers are not spending.
     expect(p.every((x) => x.netCents === x.incomeCents - x.spendingCents)).toBe(true);
+  });
+});
+
+describe("savings target", () => {
+  it("defaults to 70% and persists changes", () => {
+    expect(getSavingsTarget(db)).toBe(0.7);
+    setSavingsTarget(db, 0.5);
+    expect(getSavingsTarget(db)).toBe(0.5);
+    setSavingsTarget(db, 0.7);
+    expect(() => setSavingsTarget(db, 1.2)).toThrow();
+  });
+
+  it("allowance = income × 30%; met = rate ≥ 70%", () => {
+    for (const p of payPeriods(db, now, 6, 0.7)) {
+      expect(p.allowanceCents).toBe(Math.round(p.incomeCents * 0.3));
+      if (!p.isCurrent && p.savingsRate !== null) expect(p.metTarget).toBe(p.savingsRate >= 0.7);
+      if (p.isCurrent) expect(p.metTarget).toBe(p.spendingCents <= p.allowanceCents);
+    }
+  });
+
+  it("current budget splits what's left across the remaining days", () => {
+    const cur = payPeriods(db, now, 6, 0.7).at(-1)!;
+    const b = currentBudget(cur, 0.7, now);
+    expect(b.remainingCents).toBe(cur.allowanceCents - cur.spendingCents);
+    expect(b.daysLeft).toBe((Date.parse(cur.end) - Date.parse("2026-12-12")) / 86_400_000 + 1);
+    expect(b.perDayCents).toBe(b.remainingCents > 0 ? Math.floor(b.remainingCents / b.daysLeft) : 0);
+  });
+
+  it("chat tool exposes target, live budget and per-period status", () => {
+    const r = getPayPeriods(db, now, 3);
+    expect(r.savings_target_pct).toBe(70);
+    expect(r.current_period_budget).not.toBeNull();
+    expect(r.periods).toHaveLength(3);
+    expect(r.periods[0]).toHaveProperty("met_target");
   });
 });
 

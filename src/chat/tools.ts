@@ -1,7 +1,8 @@
 import Database from "better-sqlite3";
 import { sql } from "drizzle-orm";
 import type { DB } from "@/db/client";
-import { payPeriods } from "@/finance/pay-periods";
+import { currentBudget, payPeriods } from "@/finance/pay-periods";
+import { getSavingsTarget } from "@/finance/settings";
 import { spendingBy, type SpendingGroup } from "@/finance/spending";
 import { isoDate, lastMonths, startOfMonth } from "@/lib/dates";
 
@@ -62,11 +63,23 @@ export function searchTransactions(db: DB, a: {
 }
 
 export function getPayPeriods(db: DB, now: Date, count = 6) {
-  return payPeriods(db, now, count).map((p) => ({
-    start: p.start, end: p.end, is_current: p.isCurrent, income: usd(p.incomeCents), spending: usd(p.spendingCents),
-    left_over: usd(p.netCents), moved_to_savings: usd(p.movedToSavingsCents),
-    savings_rate_pct: p.savingsRate === null ? null : Math.round(p.savingsRate * 1000) / 10,
-  }));
+  const target = getSavingsTarget(db);
+  const periods = payPeriods(db, now, count, target);
+  const cur = periods.at(-1);
+  const b = cur?.isCurrent ? currentBudget(cur, target, now) : null;
+  return {
+    savings_target_pct: Math.round(target * 100),
+    current_period_budget: b && {
+      allowance: usd(b.allowanceCents), spent: usd(b.spentCents), remaining: usd(b.remainingCents),
+      days_left: b.daysLeft, per_day: usd(b.perDayCents),
+    },
+    periods: periods.map((p) => ({
+      start: p.start, end: p.end, is_current: p.isCurrent, income: usd(p.incomeCents), spending: usd(p.spendingCents),
+      allowance: usd(p.allowanceCents), left_over: usd(p.netCents), moved_to_savings: usd(p.movedToSavingsCents),
+      savings_rate_pct: p.savingsRate === null ? null : Math.round(p.savingsRate * 1000) / 10,
+      met_target: p.metTarget,
+    })),
+  };
 }
 
 export function monthlyCashFlow(db: DB, now: Date, months = 6) {

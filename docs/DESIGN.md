@@ -40,6 +40,7 @@ Why Next.js + SQLite: one language and one deployable, and Server Components can
 | `categories` | Taxonomy | Seeded from Plaid's *personal_finance_category* primaries; `kind` = `income`/`expense`/`transfer` |
 | `transactions` | Ledger | `external_id` unique; `amount_cents`; `category` plus `category_override`; `category_detailed` (lowest level); `pending` |
 | `dashboard_widgets` | Layout | `type`, `position`, `config` (JSON) |
+| `settings` | Owner preferences | key → JSON, e.g. `savings_target` = 0.70 |
 
 ### Sign conventions (the important part)
 

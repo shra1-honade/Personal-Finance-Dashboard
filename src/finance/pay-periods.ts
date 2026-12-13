@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import type { DB } from "@/db/client";
 import { isoDate } from "@/lib/dates";
+import { DEFAULT_SAVINGS_TARGET } from "./settings";
 
 const DAY = 86_400_000;
 const addDays = (d: string, n: number) => isoDate(new Date(Date.parse(`${d}T00:00:00Z`) + n * DAY));
@@ -14,13 +15,34 @@ export interface PayPeriod {
   netCents: number;           // income − spending ("what this paycheck left over")
   movedToSavingsCents: number;// transfers landing in savings accounts
   savingsRate: number | null; // net / income
+  /** Spending allowance that still hits the target: income × (1 − target). */
+  allowanceCents: number;
+  /** Closed periods: rate ≥ target. Current period: spending so far ≤ allowance. */
+  metTarget: boolean | null;
+}
+
+/** Live budget for the open pay period, so "can I afford this?" has a number. */
+export interface CurrentPeriodBudget {
+  target: number;
+  allowanceCents: number;
+  spentCents: number;
+  remainingCents: number;     // negative = over budget
+  daysLeft: number;           // including today
+  perDayCents: number;        // remaining ÷ days left (0 if over)
+}
+
+export function currentBudget(p: PayPeriod, target: number, now: Date): CurrentPeriodBudget {
+  const daysLeft = Math.max(1, Math.round((Date.parse(`${p.end}T00:00:00Z`) - Date.parse(`${isoDate(now)}T00:00:00Z`)) / DAY) + 1);
+  const remaining = p.allowanceCents - p.spendingCents;
+  return { target, allowanceCents: p.allowanceCents, spentCents: p.spendingCents, remainingCents: remaining,
+           daysLeft, perDayCents: remaining > 0 ? Math.floor(remaining / daysLeft) : 0 };
 }
 
 /**
  * Paydays = dates of wage deposits (Plaid INCOME_WAGES). Falls back to large INCOME deposits
  * when detailed categories are missing. Each period runs payday → day before the next payday.
  */
-export function payPeriods(db: DB, now: Date, count = 6): PayPeriod[] {
+export function payPeriods(db: DB, now: Date, count = 6, target = DEFAULT_SAVINGS_TARGET): PayPeriod[] {
   let paydays = db.all<{ date: string }>(sql`
     SELECT DISTINCT date FROM transactions
     WHERE category_detailed = 'INCOME_WAGES' AND amount_cents > 0 ORDER BY date`).map((r) => r.date);
@@ -50,9 +72,12 @@ export function payPeriods(db: DB, now: Date, count = 6): PayPeriod[] {
       JOIN accounts a ON a.id = t.account_id
       WHERE t.date >= ${start} AND t.date <= ${end}`)!;
     const net = row.income - row.spending;
+    const savingsRate = row.income > 0 ? net / row.income : null;
+    const allowanceCents = Math.round(row.income * (1 - target));
     return {
       start, end, isCurrent, incomeCents: row.income, spendingCents: row.spending, netCents: net,
-      movedToSavingsCents: row.saved, savingsRate: row.income > 0 ? net / row.income : null,
+      movedToSavingsCents: row.saved, savingsRate, allowanceCents,
+      metTarget: isCurrent ? row.spending <= allowanceCents : savingsRate === null ? null : savingsRate >= target - 1e-9,
     };
   });
 }

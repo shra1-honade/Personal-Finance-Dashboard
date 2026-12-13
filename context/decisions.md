@@ -2,6 +2,12 @@
 
 Newest first. Format: **decision**, why, alternatives considered.
 
+### 2026-12-13: Savings target is 70% of take-home pay, per paycheck
+Rate = (income − spending) ÷ income per pay period, with transfers excluded. Allowance = income × 30%. Stored as a local setting (default 0.70 in `src/finance/settings.ts`), editable at `/settings`. Closed periods are hit or missed; the current period is on track while spending ≤ allowance, with "left per day" for the remaining days. The chat gets the target in its end-of-conversation system message (keeps the cached prefix stable). Open point: "saved" could instead mean *moved to savings* ÷ income. Both are shown; revisit with real data.
+
+### 2026-12-13: Infer account facts from synced data instead of asking
+Account types, card payoff behavior and payday are discoverable from Plaid data. Ask the owner only what the data can't answer.
+
 ### 2026-12-13: Chat UI uses the Messages API tool runner, with tools running locally
 `/chat` → `/api/chat` → `client.beta.messages.toolRunner` (model `claude-opus-5-5`, adaptive thinking, effort `medium`, server-side refusal fallback). Tools are read-only functions over the local SQLite file: accounts, spending breakdown, transaction search, pay periods, monthly cash flow, plus a guarded `run_sql` (separate read-only connection, single SELECT, 200 rows). Why: the data stays on the owner's box, and only the tool results a question needs are sent to the API. Alternative: Managed Agents (rejected for now: it keeps session history on Anthropic's servers, which conflicts with the self-hosted privacy goal).
 **Supersedes the earlier "aggregates only" rule for the chat**: answering transaction-level questions needs transaction-level tool results. Chat history lives only in the browser tab.

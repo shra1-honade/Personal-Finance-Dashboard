@@ -3,6 +3,7 @@ import { betaZodTool } from "@anthropic-ai/sdk/helpers/beta/zod";
 import * as z from "zod/v4";
 import type { DB } from "@/db/client";
 import { isoDate } from "@/lib/dates";
+import { getSavingsTarget } from "@/finance/settings";
 import {
   getAccounts, getPayPeriods, monthlyCashFlow, runReadOnlySql, searchTransactions, spendingBreakdown,
 } from "./tools";
@@ -22,6 +23,11 @@ How the data works:
   when they ask "where did my money go", break it down to detailed category and merchant.
 - The owner is paid every two weeks and saves after each paycheck. "Pay period" = payday to the day
   before the next payday; use get_pay_periods for paycheck-level questions.
+- The owner's goal is a savings TARGET (a % of take-home pay per paycheck, given at the end of the
+  conversation). Allowance = income × (1 − target) is what they can spend and still hit it.
+  Frame spending advice against that allowance: what's left, per day, and which detailed
+  categories/merchants would close a gap. Be honest when the target is out of reach for a period
+  (e.g. rent lands in it) and suggest how to look at it across two paychecks.
 
 How to answer:
 - Always ground answers in tool results; never invent numbers. If data is missing, say so.
@@ -68,7 +74,7 @@ export function financeTools(db: DB, dbFile: string, now: Date) {
     }),
     betaZodTool({
       name: "get_pay_periods",
-      description: "The most recent biweekly pay periods: income, spending, left over, moved to savings and savings rate per paycheck. The last one may be the current, still-open period.",
+      description: "Savings target, the live budget for the current pay period (allowance, spent, remaining, per day), and the most recent biweekly pay periods: income, spending, allowance, left over, moved to savings, savings rate and whether each met the target.",
       inputSchema: z.object({ count: z.number().int().min(1).max(26).optional() }),
       run: (a) => json(getPayPeriods(db, now, a.count ?? 6)),
     }),
@@ -112,7 +118,8 @@ export async function answer(db: DB, dbFile: string, history: ChatTurn[], now = 
     messages: [
       ...history.map((t) => ({ role: t.role, content: t.content })),
       // Today's date goes last so the system prompt + tools stay a stable, cacheable prefix.
-      { role: "system" as const, content: `Today is ${isoDate(now)}.` },
+      { role: "system" as const,
+        content: `Today is ${isoDate(now)}. Savings target: ${Math.round(getSavingsTarget(db) * 100)}% of take-home pay per paycheck.` },
     ],
   });
   for await (const message of runner) {

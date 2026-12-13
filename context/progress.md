@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-13 (session 3)_
+_Last updated: 2026-12-13 (session 4)_
 
 ## Done
 - **2026-12-12 · M0 scaffold**: schema and migration, atomic ingest, demo provider (12 months), Plaid provider (untested), widgets (net worth, spending by category, cash flow), transactions page, 18 tests, Docker, CI. Branch `ccr-565f3527-4qvw2d`.
@@ -8,13 +8,15 @@ _Last updated: 2026-12-13 (session 3)_
 
 - **2026-12-13 · Tailored to the owner**: detailed categories (`category_detailed` + drill-down), *Per paycheck* widget (biweekly periods, moved to savings, savings rate, pace vs. average), **Ask page** (chat with Claude over local read-only tools), demo data reshaped to Chase / SoFi / Capital One / Amex with biweekly pay and per-paycheck savings. 24 tests.
 
+- **2026-12-13 · 70% savings target**: `settings` table (migration 0002), `/settings` page, *Per paycheck* widget shows allowance left, per-day budget, hit or missed per period and an allowance marker; chat knows the target and gets a live budget. 28 tests.
+
 ## In progress
 - Nothing.
 
 ## Next (proposed order)
 1. **Try the Ask page with real Claude credentials** (`ant auth login` or `ANTHROPIC_API_KEY`); tune the system prompt from real questions. Consider streaming responses.
 2. **M1: Verify Plaid in sandbox end to end** (owner's Plaid sandbox keys), connecting Chase, SoFi, Capital One and Amex, plus daily scheduled sync.
-3. **Per-paycheck savings goal**: owner sets a target; the widget and chat show on track or behind.
+3. **On first Plaid sync, infer the profile** (account types, card payoff behavior, payday, savings destination). Show the findings in the app and record the patterns in `user-profile.md`.
 4. **Subscription audit (#6)** and **unusual-spending callouts (#7)**, as chat tools and an Insights card.
 5. Category override UI and merchant rules (#12); password gate (M2).
 
@@ -25,7 +27,7 @@ _Last updated: 2026-12-13 (session 3)_
 4. Hosting target?
 5. Which inspiration items matter most? (see `inspiration.md`)
 6. Was the inspiration a specific Claude feature or artifact? If so, link it.
-7. Savings target per paycheck? Account types at Chase and SoFi? (see user-profile.md)
+7. Is "saved" = income − spending (current) or = moved to savings ÷ income? Check against real data.
 
 ## Known gaps
 - Plaid flow not run against the sandbox (no keys; plaid.com is blocked in the cloud sandbox).

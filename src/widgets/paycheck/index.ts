@@ -1,21 +1,31 @@
 import { defineWidget } from "../types";
-import { payPeriods, type PayPeriod } from "@/finance/pay-periods";
+import { currentBudget, payPeriods, type CurrentPeriodBudget, type PayPeriod } from "@/finance/pay-periods";
+import { getSavingsTarget } from "@/finance/settings";
 import { PaycheckView } from "./view";
 
-export interface PaycheckData { periods: PayPeriod[]; avgSpendingCents: number | null }
+export interface PaycheckData {
+  target: number;
+  periods: PayPeriod[];
+  budget: CurrentPeriodBudget | null;
+  hits: number;               // closed periods that met the target
+  closed: number;
+}
 
 export default defineWidget<{ count: number }, PaycheckData>({
   type: "paycheck",
   title: "Per paycheck",
-  description: "Each biweekly pay period: what came in, what was spent, what was left and saved.",
+  description: "Each biweekly pay period against the savings target: allowance, left over, saved.",
   size: "lg",
   defaultConfig: { count: 6 },
   load: ({ db, now }, { count }) => {
-    const periods = payPeriods(db, now, count);
+    const target = getSavingsTarget(db);
+    const periods = payPeriods(db, now, count, target);
+    const current = periods.at(-1);
     const closed = periods.filter((p) => !p.isCurrent);
     return {
-      periods,
-      avgSpendingCents: closed.length ? Math.round(closed.reduce((s, p) => s + p.spendingCents, 0) / closed.length) : null,
+      target, periods,
+      budget: current?.isCurrent ? currentBudget(current, target, now) : null,
+      hits: closed.filter((p) => p.metTarget).length, closed: closed.length,
     };
   },
   Component: PaycheckView,

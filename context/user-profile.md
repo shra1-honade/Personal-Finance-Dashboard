@@ -19,9 +19,19 @@ Preferences, goals and patterns only. **No real amounts, account numbers or bala
 - Wants tracking at the **lowest level**: detailed category (coffee vs. groceries vs. restaurants) and merchant, not just "Food".
 - Wants to **get answers through a chat UI** ("ask my money"), not only dashboards.
 
-## To learn (ask when relevant; record answers here)
-- [ ] Confirm account types above (is SoFi checking + savings? Any Chase savings?)
-- [ ] Savings target per paycheck (fixed amount or % of pay?)
+## Goal (2026-12-13)
+- **Save 70% of take-home pay from every paycheck.** That leaves a spending allowance of 30% per paycheck.
+  - Measured as: rate = (income − spending) ÷ income per biweekly pay period, transfers excluded.
+  - Stored in the local DB (`settings.savings_target`) and editable at `/settings`.
+
+## Infer from data, don't ask (owner's instruction, 2026-12-13)
+"You can figure these things from the data when you connect." Once Plaid is connected, infer these and record the *findings* (patterns, not figures) here:
+- [ ] Account types per institution (is SoFi checking + savings? any Chase savings?)
+- [ ] Whether cards are paid in full monthly (payment ≈ statement balance) or carry a balance
+- [ ] Actual pay cadence and payday (confirm biweekly)
+- [ ] Which account receives pay and which one the savings transfers go to
+
+## To learn (ask only if the data can't tell us)
 - [ ] Currency (USD assumed) and country
 - [ ] Top goals (emergency fund size, debt, a purchase, investing)
 - [ ] Categories they want to cut
