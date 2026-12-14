@@ -7,7 +7,7 @@
 - Self-hosted: bank data never leaves the owner's box (except calls to Plaid, and optionally to Claude for narrative insights; see decisions).
 
 ## Scope (v1)
-- Plaid bank sync (with CSV import as a fallback provider)
+- Plaid bank sync, plus **CSV import** (works today, no keys)
 - Dashboard of pluggable widgets
 - **Ask (chat UI)**: questions answered by Claude from the owner's own data, via local read-only tools
 - **Paycheck-centric** budgeting (biweekly pay, saving after each paycheck)

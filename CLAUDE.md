@@ -37,6 +37,7 @@ Never write real financial data into the repo, context included: no account numb
 - Money is **integer cents**. Transactions: **in = positive, out = negative**. Balances: **assets positive, liabilities negative**.
 - Plaid's sign is flipped in `src/providers/plaid.ts` and **nowhere else**.
 - Categories with `kind = 'transfer'` are excluded from income, spending and cash flow.
+- Query categories through `EFFECTIVE_CATEGORY` / `EFFECTIVE_DETAILED` from `src/db/sql.ts`, never the raw columns, so user overrides and rules win.
 - `src/sync/ingest.ts` is the only writer for provider data.
 - Widgets: server `load()` returns serializable data, and a `"use client"` `Component` renders it. Register new widgets in `src/widgets/registry.ts`.
 - Chat tools live in `src/chat/tools.ts` as plain, read-only, unit-tested functions that return dollars. Wrap new ones in `src/chat/agent.ts`.

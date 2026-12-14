@@ -2,6 +2,15 @@
 
 Newest first. Format: **decision**, why, alternatives considered.
 
+### 2026-12-14: CSV import as the no-keys path to real data
+Header-based column detection, not hard-coded bank formats: the exact export layouts weren't verified, so the importer finds date, description, amount (or debit/credit), balance and category by name and shows a preview before saving. Card exports that list charges as positive are auto-flipped (majority-positive rule), with a manual toggle. Row ids = hash(account, date, amount, description, occurrence #), so overlapping re-imports update instead of duplicating. Categorization order: income/payments/transfers → merchant dictionary → bank category → OTHER. When Plaid arrives, CSV and Plaid accounts for the same card will be separate items. Plan a merge or "replace CSV with Plaid" step then.
+
+### 2026-12-14: Overrides: manual beats rules, and rules follow their rule
+`override_source` = `manual` | `rule:<pattern>`. Creating a rule recategorizes matching rows except manual ones; deleting a rule restores source categories. All queries go through `EFFECTIVE_CATEGORY` / `EFFECTIVE_DETAILED` (`src/db/sql.ts`), so an override also replaces the source's detailed category.
+
+### 2026-12-14: Insights are rule-based and paycheck-relative
+Thresholds: hot category = > 1.25× the average closed paycheck and ≥ $25 over; outlier charge = > 2× the merchant median (≥ 3 prior charges) and ≥ $20 over; first-time merchant ≥ $100. "New" (merchant or subscription) needs ≥ 45–60 days of earlier history, so fresh imports don't flag everything. Fixed costs are compared with the 30% allowance per paycheck.
+
 ### 2026-12-13: Savings target is 70% of take-home pay, per paycheck
 Rate = (income − spending) ÷ income per pay period, with transfers excluded. Allowance = income × 30%. Stored as a local setting (default 0.70 in `src/finance/settings.ts`), editable at `/settings`. Closed periods are hit or missed; the current period is on track while spending ≤ allowance, with "left per day" for the remaining days. The chat gets the target in its end-of-conversation system message (keeps the cached prefix stable). Open point: "saved" could instead mean *moved to savings* ÷ income. Both are shown; revisit with real data.
 

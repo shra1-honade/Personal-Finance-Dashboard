@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-13 (session 4)_
+_Last updated: 2026-12-14 (session 5)_
 
 ## Done
 - **2026-12-12 · M0 scaffold**: schema and migration, atomic ingest, demo provider (12 months), Plaid provider (untested), widgets (net worth, spending by category, cash flow), transactions page, 18 tests, Docker, CI. Branch `ccr-565f3527-4qvw2d`.
@@ -10,10 +10,13 @@ _Last updated: 2026-12-13 (session 4)_
 
 - **2026-12-13 · 70% savings target**: `settings` table (migration 0002), `/settings` page, *Per paycheck* widget shows allowance left, per-day budget, hit or missed per period and an allowance marker; chat knows the target and gets a live budget. 28 tests.
 
+- **2026-12-14 · No-keys feature batch**: recurring charges and subscription audit; Insights card (rule-based, paycheck-relative); inline category editing + merchant rules + transaction filters; **CSV import** (Chase / SoFi / Capital One / Amex / generic) with preview, auto sign-flip, dedupe, "remove demo data". New chat tools: `get_insights`, `get_recurring_charges`. 58 tests.
+
 ## In progress
 - Nothing.
 
 ## Next (proposed order)
+0. **Owner: import real CSVs** from Chase, SoFi, Capital One and Amex (`/import`), then remove the demo data. Check the categories in the preview and fix the misses with rules. Then tune the merchant dictionary and rules from what real exports look like.
 1. **Try the Ask page with real Claude credentials** (`ant auth login` or `ANTHROPIC_API_KEY`); tune the system prompt from real questions. Consider streaming responses.
 2. **M1: Verify Plaid in sandbox end to end** (owner's Plaid sandbox keys), connecting Chase, SoFi, Capital One and Amex, plus daily scheduled sync.
 3. **On first Plaid sync, infer the profile** (account types, card payoff behavior, payday, savings destination). Show the findings in the app and record the patterns in `user-profile.md`.
@@ -30,6 +33,8 @@ _Last updated: 2026-12-13 (session 4)_
 7. Is "saved" = income − spending (current) or = moved to savings ÷ income? Check against real data.
 
 ## Known gaps
+- CSV formats were inferred, not verified against real exports. Detection is header-based, so check the preview on first import.
+- CSV-imported and (future) Plaid-synced copies of the same account would double count. Needs a merge step at M1.
 - Plaid flow not run against the sandbox (no keys; plaid.com is blocked in the cloud sandbox).
 - No auth yet; don't expose the app publicly.
 - Ask page not yet exercised against the live Claude API (no credentials in the cloud sandbox). The tools are unit-tested; the missing-credentials path is verified.

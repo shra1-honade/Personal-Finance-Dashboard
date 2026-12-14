@@ -6,6 +6,8 @@ A self-hosted personal finance dashboard with Plaid and pluggable widgets.
 - **Bank sync through Plaid**, behind a provider interface (demo and CSV are providers too).
 - **Pluggable widgets.** Each one is a folder with a server-side `load()` and a client `Component`.
 - **Ask your money.** A chat page where Claude answers from your own transactions, down to the merchant.
+- **Import CSVs today.** Chase, SoFi, Capital One, Amex or any bank export, with preview and no duplicates.
+- **Insights + subscriptions.** Unusual spending, price increases, new subscriptions, fixed costs vs. your allowance.
 - **Paycheck-first.** Biweekly pay periods: what came in, what went out, what you saved.
 - **Money math you can trust.** Integer cents, one sign convention, and transfers never count as spending.
 

@@ -41,6 +41,7 @@ Why Next.js + SQLite: one language and one deployable, and Server Components can
 | `transactions` | Ledger | `external_id` unique; `amount_cents`; `category` plus `category_override`; `category_detailed` (lowest level); `pending` |
 | `dashboard_widgets` | Layout | `type`, `position`, `config` (JSON) |
 | `settings` | Owner preferences | key → JSON, e.g. `savings_target` = 0.70 |
+| `category_rules` | "contains X → category Y" | applied at ingest and when created; `transactions.override_source` = `manual` or `rule:<pattern>` |
 
 ### Sign conventions (the important part)
 
@@ -85,6 +86,15 @@ interface WidgetDefinition<Config, Data> {
 
 Chart conventions: one axis only, fixed categorical slots (income = slot 1 blue, expenses = slot 2 orange), tooltips on every chart, and a table view as an accessibility fallback (roadmap).
 
+## 5a. Analysis modules (`src/finance/`)
+
+Shared by widgets and chat tools, all pure SQL + TS over the effective category:
+`pay-periods` (biweekly periods, allowance, live budget), `recurring` (cadence detection, price changes), `insights` (rule-based callouts), `spending` (group by category, detailed category, merchant or account), `rules`, `settings`.
+
+## 5c. CSV import (`src/import/`)
+
+`csv.ts` (parse, detect columns, guess source) → `normalize.ts` (signs, stable ids, balances) → `categorize.ts` (movement → merchant dictionary → bank category) → `commit.ts` (creates a `csv` item + account, then `ingest`). UI: `/import` with preview.
+
 ## 5b. Ask (chat UI)
 
 `/chat` → `POST /api/chat` → `src/chat/agent.ts`, which runs the SDK tool runner (`claude-opus-5-5`, adaptive thinking). The tools in `src/chat/tools.ts` are plain read-only functions over the local DB, returning dollars:
@@ -96,6 +106,8 @@ Chart conventions: one axis only, fixed categorical slots (income = slot 1 blue,
 | `search_transactions` | Find specific charges (merchant, card, amount, date) |
 | `get_pay_periods` | Per-paycheck income, spending, left over, saved |
 | `monthly_cash_flow` | Month-by-month income vs. spending |
+| `get_insights` | What needs attention right now |
+| `get_recurring_charges` | Bills and subscriptions, price changes, what's due |
 | `run_sql` | Anything else: separate **read-only** SQLite connection, one SELECT, 200-row cap |
 
 Tool results go to the Claude API only for the question asked. Chat history is kept only in the browser.
