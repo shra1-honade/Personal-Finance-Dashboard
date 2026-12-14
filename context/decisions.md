@@ -47,3 +47,6 @@ Current API; the legacy entry point is for migration only.
 
 ### 2026-12-12: Categories are Plaid personal_finance_category primaries
 A well-defined taxonomy that arrives pre-labeled from Plaid. User overrides live in `category_override` and survive re-syncs.
+
+### 2026-12-14: Visual redesign: banknote green shell, Archivo, the pay-period strip
+The owner called the first UI "horrendous" and asked for the frontend-design and impeccable skills. The redesign treats the app as an Operate surface: standard controls, restraint, one memorable element. The banknote-green nav rail, cool mineral ground and Archivo with tabular figures were chosen over the generic gray-with-blue-accent look. The signature is the 14-day pay-period strip next to "$X left to spend until payday". Chart series keep the validated blue/orange slots, and status stays icon + word. Full spec in `docs/VISUAL.md`.

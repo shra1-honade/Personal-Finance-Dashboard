@@ -1,37 +1,42 @@
 "use client";
 import Link from "next/link";
+import { ChevronRight, MessageSquareText, Sparkles } from "lucide-react";
 import type { Insight, Severity } from "@/finance/insights";
+import { Empty, TONE, type Tone } from "@/components/ui";
 
-// Severity = icon + label (never color alone); color only on the icon.
-const STYLE: Record<Severity, { icon: string; label: string; cls: string }> = {
-  alert: { icon: "⛔", label: "Needs attention", cls: "text-red-600 dark:text-red-400" },
-  warning: { icon: "▲", label: "Watch", cls: "text-amber-600 dark:text-amber-400" },
-  info: { icon: "ℹ", label: "FYI", cls: "text-[var(--series-1)]" },
-  good: { icon: "✓", label: "Good", cls: "text-emerald-700 dark:text-emerald-400" },
-};
+const TONE_OF: Record<Severity, Tone> = { alert: "bad", warning: "warn", info: "info", good: "good" };
 
 export function InsightsView({ data }: { data: { insights: Insight[]; hidden: number } }) {
-  if (!data.insights.length) return <p className="text-sm text-[var(--text-secondary)]">Nothing unusual. You&apos;re on track.</p>;
+  if (!data.insights.length) {
+    return <Empty icon={Sparkles} title="Nothing unusual right now">Spending is in line with your own history and your savings target.</Empty>;
+  }
   return (
-    <div className="flex flex-col gap-2">
-      <ul className="grid gap-2 md:grid-cols-2">
+    <div className="flex flex-col gap-3">
+      <ul className="-mx-2 flex flex-col">
         {data.insights.map((i) => {
-          const s = STYLE[i.severity];
+          const t = TONE[TONE_OF[i.severity]];
           const body = (
-            <div className="flex h-full gap-3 rounded-lg border border-[var(--grid)] p-3 transition-colors hover:bg-[var(--grid)]/40">
-              <span className={`mt-0.5 ${s.cls}`} aria-hidden>{s.icon}</span>
-              <div className="min-w-0">
-                <div className="text-sm font-medium"><span className="sr-only">{s.label}: </span>{i.title}</div>
-                <div className="text-xs text-[var(--text-secondary)]">{i.detail}</div>
+            <div className="flex items-start gap-3 rounded-lg px-2 py-2.5 transition-colors duration-150 group-hover:bg-panel-2">
+              <t.Icon aria-hidden className={`mt-0.5 size-[18px] shrink-0 ${t.text}`} />
+              <div className="min-w-0 flex-1">
+                <div className="font-medium leading-snug"><span className="sr-only">{t.word}: </span>{i.title}</div>
+                <div className="mt-0.5 text-sm text-muted">{i.detail}</div>
               </div>
+              {i.href && <ChevronRight aria-hidden className="mt-0.5 size-4 shrink-0 text-muted" />}
             </div>
           );
-          return <li key={i.id}>{i.href ? <Link href={i.href}>{body}</Link> : body}</li>;
+          return (
+            <li key={i.id} className="border-b border-grid last:border-0">
+              {i.href ? <Link href={i.href} className="group block rounded-lg">{body}</Link> : body}
+            </li>
+          );
         })}
       </ul>
-      <div className="flex justify-between text-xs text-[var(--text-secondary)]">
-        <span>{data.hidden > 0 ? `+${data.hidden} more · ` : ""}Measured against your own history and savings target.</span>
-        <Link href="/chat" className="underline">Ask about these →</Link>
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-muted">
+        <span>{data.hidden > 0 ? `${data.hidden} more not shown. ` : ""}Compared with your own history and savings target.</span>
+        <Link href="/chat" className="inline-flex items-center gap-1.5 font-medium text-accent hover:underline">
+          <MessageSquareText aria-hidden className="size-4" />Ask about these
+        </Link>
       </div>
     </div>
   );

@@ -12,6 +12,7 @@ Before doing anything else, read every file in `context/` in this order:
 6. `context/progress.md`: what's done, what's in flight, what's next
 
 Then read `docs/DESIGN.md` if the task touches architecture, data or widgets.
+Read `docs/VISUAL.md` before changing any UI: tokens, type, layout and the rules every screen keeps.
 
 ## As we work: keep the context current
 

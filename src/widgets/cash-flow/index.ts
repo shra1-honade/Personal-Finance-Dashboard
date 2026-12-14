@@ -6,7 +6,7 @@ export default defineWidget({
   type: "cash-flow",
   title: "Cash flow",
   description: "Monthly income vs. expenses.",
-  size: "md",
+  size: "lg",
   defaultConfig: { months: 6 },
   load: loadCashFlow,
   Component: CashFlowView,

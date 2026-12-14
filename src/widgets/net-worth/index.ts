@@ -6,7 +6,7 @@ export default defineWidget({
   type: "net-worth",
   title: "Net worth",
   description: "Assets minus liabilities, with month-end history.",
-  size: "lg",
+  size: "sm",
   defaultConfig: { months: 12 },
   load: loadNetWorth,
   Component: NetWorthView,

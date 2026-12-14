@@ -13,8 +13,8 @@ export const WIDGETS: Record<string, AnyWidget> = Object.fromEntries(
 
 /** Layout used until the user customizes the dashboard. */
 export const DEFAULT_LAYOUT = [
-  { type: "insights", config: {} },
   { type: "paycheck", config: {} },
+  { type: "insights", config: {} },
   { type: "net-worth", config: {} },
   { type: "spending-by-category", config: {} },
   { type: "recurring", config: {} },

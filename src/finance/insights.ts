@@ -8,6 +8,9 @@ import { getSavingsTarget } from "./settings";
 import { prettyDetailed } from "./spending";
 import { EFFECTIVE_DETAILED } from "@/db/sql";
 
+const shortDate = (d: string) =>
+  new Date(`${d}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+
 export type Severity = "alert" | "warning" | "info" | "good";
 export interface Insight {
   id: string;
@@ -100,13 +103,13 @@ export function computeInsights(db: DB, now: Date): Insight[] {
       const med = median(prior);
       if (r.cents > med * 2 && r.cents - med >= 2000) {
         out.push({ id: `outlier-${r.merchant}-${r.date}`, severity: "warning", href,
-          title: `${r.merchant} ${formatCents(r.cents)} on ${r.date.slice(5)}`,
+          title: `${r.merchant} ${formatCents(r.cents)} on ${shortDate(r.date)}`,
           detail: `About ${(r.cents / med).toFixed(1)}× your usual ${formatCents(Math.round(med))} there (${r.account}).` });
       }
     } else if (prior.length === 0 && r.cents >= 10000 && enoughHistory) {
       out.push({ id: `first-${r.merchant}-${r.date}`, severity: "info", href,
         title: `New: ${r.merchant} ${formatCents(r.cents)}`,
-        detail: `First charge from this merchant (${r.account}, ${r.date.slice(5)}). Expected?` });
+        detail: `First charge from this merchant (${r.account}, ${shortDate(r.date)}). Expected?` });
     }
   }
 

@@ -1,20 +1,29 @@
+import Link from "next/link";
 import { asc } from "drizzle-orm";
+import { Landmark } from "lucide-react";
 import { getDb } from "@/db/client";
 import { dashboardWidgets, items } from "@/db/schema";
 import { DEFAULT_LAYOUT, WIDGETS } from "@/widgets/registry";
-import { ConnectBank } from "@/components/connect-bank";
-import { SyncButton } from "@/components/sync-button";
+import { Empty, Notice, PageHeader, Panel, btn } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
-const SPAN = { sm: "lg:col-span-1", md: "lg:col-span-1", lg: "lg:col-span-2" } as const;
+function syncedAgo(iso: string | null, now: Date) {
+  if (!iso) return "not synced yet";
+  const mins = Math.round((now.getTime() - Date.parse(iso)) / 60_000);
+  if (mins < 2) return "synced just now";
+  if (mins < 60) return `synced ${mins} minutes ago`;
+  if (mins < 48 * 60) return `synced ${Math.round(mins / 60)} hours ago`;
+  return `synced ${Math.round(mins / 1440)} days ago`;
+}
 
-export default async function Dashboard() {
+export default async function Overview() {
   const db = getDb();
   const now = new Date();
   const saved = db.select().from(dashboardWidgets).orderBy(asc(dashboardWidgets.position)).all();
   const layout = saved.length ? saved : DEFAULT_LAYOUT;
   const connections = db.select().from(items).all();
+  const lastSync = connections.map((c) => c.lastSyncedAt).filter(Boolean).sort().at(-1) ?? null;
 
   const widgets = await Promise.all(layout.map(async (entry, i) => {
     const def = WIDGETS[entry.type];
@@ -23,32 +32,67 @@ export default async function Dashboard() {
     return { key: `${entry.type}-${i}`, def, config, data: await def.load({ db, now }, config) };
   }));
 
+  const today = now.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Dashboard</h1>
-        <div className="flex gap-2"><SyncButton /><ConnectBank /></div>
-      </div>
+      <PageHeader
+        title="Overview"
+        lede={connections.length
+          ? <>{today}. {connections.length} {connections.length === 1 ? "connection" : "connections"}, {syncedAgo(lastSync, now)}.</>
+          : today}
+      />
 
       {connections.length === 0 && (
-        <p className="rounded-lg border border-dashed border-[var(--grid)] p-6 text-sm text-[var(--text-secondary)]">
-          No accounts yet. <a href="/import" className="underline">Import a CSV</a> from your bank, connect one with Plaid, or run <code>npm run seed</code> for demo data.
-        </p>
+        <Panel>
+          <Empty icon={Landmark} title="Add your accounts to get started">
+            Import a CSV from Chase, SoFi, Capital One or Amex, or connect a bank with Plaid from the sidebar.
+            To look around first, run <code className="rounded bg-panel-2 px-1">npm run seed</code> for demo data.
+            <div className="mt-3"><Link href="/import" className={btn.primary}>Import a CSV</Link></div>
+          </Empty>
+        </Panel>
       )}
       {connections.filter((c) => c.status !== "ok").map((c) => (
-        <p key={c.id} role="alert" className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
-          ⚠ {c.institutionName}: {c.status === "login_required" ? "needs you to log in again" : "last sync failed"}.
-        </p>
+        <Notice key={c.id} tone={c.status === "login_required" ? "warn" : "bad"}>
+          <strong className="font-semibold">{c.institutionName}</strong>{" "}
+          {c.status === "login_required" ? "needs you to sign in again before it can sync." : "failed to sync. Try Sync accounts in the sidebar."}
+        </Notice>
       ))}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        {widgets.map((w) => w && (
-          <section key={w.key} className={`rounded-xl bg-[var(--surface-1)] p-5 shadow-sm ${SPAN[w.def.size as keyof typeof SPAN]}`}>
-            <h2 className="mb-3 text-sm font-medium text-[var(--text-secondary)]">{w.def.title}</h2>
-            <w.def.Component data={w.data} config={w.config} />
-          </section>
+      {connections.length > 0 && bands(widgets.filter((w) => w !== null)).map((band, i) =>
+        band.kind === "full" ? (
+          <WidgetPanel key={i} w={band.w} />
+        ) : (
+          // Wide widgets stack on the left, narrow ones on the right, so neither column stretches the other.
+          <div key={i} className="grid items-start gap-6 xl:grid-cols-3">
+            <div className="flex flex-col gap-6 xl:col-span-2">{band.wide.map((w) => <WidgetPanel key={w.key} w={w} />)}</div>
+            <div className="flex flex-col gap-6">{band.narrow.map((w) => <WidgetPanel key={w.key} w={w} />)}</div>
+          </div>
         ))}
-      </div>
     </div>
+  );
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Loaded = { key: string; def: (typeof WIDGETS)[string]; config: any; data: unknown };
+type Band = { kind: "full"; w: Loaded } | { kind: "split"; wide: Loaded[]; narrow: Loaded[] };
+
+/** Full-width widgets get their own row; runs of md/sm widgets share a two-column band. */
+function bands(ws: Loaded[]): Band[] {
+  const out: Band[] = [];
+  for (const w of ws) {
+    if (w.def.size === "lg") { out.push({ kind: "full", w }); continue; }
+    let last = out.at(-1);
+    if (!last || last.kind !== "split") out.push(last = { kind: "split", wide: [], narrow: [] });
+    (w.def.size === "md" ? last.wide : last.narrow).push(w);
+  }
+  return out;
+}
+
+function WidgetPanel({ w }: { w: Loaded }) {
+  return (
+    <Panel title={w.def.title}>
+      <w.def.Component data={w.data} config={w.config} />
+    </Panel>
   );
 }

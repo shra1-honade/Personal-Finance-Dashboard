@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { usePlaidLink, type PlaidLinkOnSuccess } from "react-plaid-link";
+import { Landmark } from "lucide-react";
 
 /** Fetches a link token, opens Plaid Link, then exchanges the public token server-side. */
 export function ConnectBank() {
@@ -24,19 +25,20 @@ export function ConnectBank() {
   useEffect(() => { if (linkToken && ready) open(); }, [linkToken, ready, open]);
 
   return (
-    <div className="flex items-center gap-2">
-      {error && <span className="text-sm text-red-600">{error}</span>}
+    <div className="flex flex-col gap-1">
       <button
         onClick={async () => {
           setError(null);
           const res = await fetch("/api/plaid/link-token", { method: "POST" });
-          if (!res.ok) return setError("Plaid is not configured (see .env.example)");
+          if (!res.ok) return setError("Plaid isn't set up yet. Add keys to .env (see .env.example).");
           setLinkToken((await res.json()).linkToken);
         }}
-        className="rounded-md bg-[var(--series-1)] px-3 py-1.5 text-sm font-medium text-white hover:opacity-90"
+        className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-rail-muted transition-colors duration-150 hover:bg-rail-hover/60 hover:text-rail-ink"
       >
-        Connect bank
+        <Landmark aria-hidden className="size-4" strokeWidth={1.75} />
+        Connect a bank
       </button>
+      {error && <span role="alert" className="px-3 text-xs leading-snug text-rail-ink">{error}</span>}
     </div>
   );
 }

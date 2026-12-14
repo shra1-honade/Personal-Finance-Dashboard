@@ -1,31 +1,111 @@
 @import "tailwindcss";
 
-/* Chart & UI tokens. Series slots follow the validated reference palette (blue, orange). */
+/*
+ * Visual system (see docs/VISUAL.md).
+ * World: banknote green shell, cool mineral ground, one typeface (Archivo) with tabular figures.
+ * Chart series keep the validated dataviz slots (blue = income, orange = spending).
+ * Status is always icon + word; color only reinforces it.
+ */
 :root {
   color-scheme: light;
-  --surface-0: #f6f6f4;
-  --surface-1: #ffffff;
-  --text-primary: #191919;
-  --text-secondary: #666666;
-  --grid: #e8e8e6;
+  --ground: #edf1ee;
+  --panel: #ffffff;
+  --panel-2: #f4f7f5;
+  --ink: #13241d;
+  --muted: #56665e;
+  --line: #d6ded9;
+  --grid: #e3e9e5;
+  --rail: #0e3a2b;
+  --rail-ink: #e4efe8;
+  --rail-muted: #a3c2b4;
+  --rail-hover: #164a38;
+  --accent: #17694a;
+  --accent-ink: #ffffff;
+  --accent-soft: #dcece3;
+  --good: #17734a;
+  --warn: #9a5700;
+  --bad: #c0352b;
+  --warn-soft: #fbefd9;
+  --bad-soft: #fbe3e0;
   --series-1: #257de0;
   --series-2: #f47230;
+  --focus: #257de0;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --surface-0: #111111;
-    --surface-1: #191919;
-    --text-primary: #efefef;
-    --text-secondary: #9c9c9c;
-    --grid: #2c2c2c;
+    --ground: #0c1411;
+    --panel: #131e19;
+    --panel-2: #192620;
+    --ink: #e6eee9;
+    --muted: #9aaca3;
+    --line: #26362f;
+    --grid: #22302a;
+    --rail: #0a271d;
+    --rail-ink: #e4efe8;
+    --rail-muted: #8fb2a2;
+    --rail-hover: #123829;
+    --accent: #48b083;
+    --accent-ink: #04140d;
+    --accent-soft: #163628;
+    --good: #55c792;
+    --warn: #e6a640;
+    --bad: #f07a6f;
+    --warn-soft: #33270f;
+    --bad-soft: #3a1a17;
     --series-1: #338ced;
     --series-2: #e76624;
+    --focus: #6fb0f5;
   }
 }
 
+@theme inline {
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --color-ground: var(--ground);
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-grid: var(--grid);
+  --color-rail: var(--rail);
+  --color-rail-ink: var(--rail-ink);
+  --color-rail-muted: var(--rail-muted);
+  --color-rail-hover: var(--rail-hover);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --color-warn-soft: var(--warn-soft);
+  --color-bad-soft: var(--bad-soft);
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+}
+
+html { background: var(--ground); }
 body {
-  background: var(--surface-0);
-  color: var(--text-primary);
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+h1, h2, h3 { text-wrap: balance; }
+::selection { background: color-mix(in oklab, var(--accent) 28%, transparent); }
+input, textarea, select { caret-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+a { text-underline-offset: 3px; }
+* { scrollbar-color: var(--line) transparent; }
+
+/* Money and dates line up in columns everywhere. */
+.num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+/* The one display treatment: the amount you can still spend. Narrower, heavier Archivo. */
+.display { font-variation-settings: "wdth" 88; font-weight: 650; letter-spacing: -0.025em; line-height: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }

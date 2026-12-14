@@ -81,3 +81,16 @@ export function payPeriods(db: DB, now: Date, count = 6, target = DEFAULT_SAVING
     };
   });
 }
+
+/** Spending per calendar day across a pay period (every day present, 0 when nothing was spent). */
+export function dailySpending(db: DB, start: string, end: string): { date: string; cents: number }[] {
+  const rows = db.all<{ date: string; cents: number }>(sql`
+    SELECT t.date, -SUM(t.amount_cents) AS cents
+    FROM transactions t JOIN categories c ON c.slug = COALESCE(t.category_override, t.category)
+    WHERE c.kind = 'expense' AND t.date >= ${start} AND t.date <= ${end}
+    GROUP BY t.date`);
+  const byDate = new Map(rows.map((r) => [r.date, r.cents]));
+  const days: { date: string; cents: number }[] = [];
+  for (let d = start; d <= end; d = addDays(d, 1)) days.push({ date: d, cents: byDate.get(d) ?? 0 });
+  return days;
+}

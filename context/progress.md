@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-14 (session 5)_
+_Last updated: 2026-12-14 (session 6)_
 
 ## Done
 - **2026-12-12 · M0 scaffold**: schema and migration, atomic ingest, demo provider (12 months), Plaid provider (untested), widgets (net worth, spending by category, cash flow), transactions page, 18 tests, Docker, CI. Branch `ccr-565f3527-4qvw2d`.
@@ -11,6 +11,8 @@ _Last updated: 2026-12-14 (session 5)_
 - **2026-12-13 · 70% savings target**: `settings` table (migration 0002), `/settings` page, *Per paycheck* widget shows allowance left, per-day budget, hit or missed per period and an allowance marker; chat knows the target and gets a live budget. 28 tests.
 
 - **2026-12-14 · No-keys feature batch**: recurring charges and subscription audit; Insights card (rule-based, paycheck-relative); inline category editing + merchant rules + transaction filters; **CSV import** (Chase / SoFi / Capital One / Amex / generic) with preview, auto sign-flip, dedupe, "remove demo data". New chat tools: `get_insights`, `get_recurring_charges`. 58 tests.
+
+- **2026-12-14 · UI redesign** (frontend-design + impeccable skills): new tokens and Archivo type, green nav rail (top bar on mobile), shared UI primitives (`src/components/ui.tsx`), lucide icons in place of unicode glyphs, *This paycheck* hero with the 14-day spending strip (`dailySpending` in `pay-periods.ts`), two-column overview bands, and restyled Transactions, Ask, Import and Settings. Spec: `docs/VISUAL.md`.
 
 ## In progress
 - Nothing.

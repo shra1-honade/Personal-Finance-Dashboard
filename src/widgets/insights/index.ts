@@ -6,7 +6,7 @@ export default defineWidget<{ max: number }, { insights: Insight[]; hidden: numb
   type: "insights",
   title: "Insights",
   description: "What needs attention: paycheck pace, categories running hot, unusual charges, price increases.",
-  size: "lg",
+  size: "md",
   defaultConfig: { max: 6 },
   load: ({ db, now }, { max }) => {
     const all = computeInsights(db, now);

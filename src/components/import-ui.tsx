@@ -2,6 +2,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { formatCents } from "@/lib/money";
+import { FileSpreadsheet, FileUp } from "lucide-react";
+import { Notice, Panel, btn, field, fieldLabel } from "@/components/ui";
 
 type AccountType = "checking" | "savings" | "credit";
 interface Preview {
@@ -64,92 +66,106 @@ export function ImportUI({ existing, hasDemo }: { existing: { name: string; inst
     } finally { setBusy(false); }
   }
 
-  const input = "rounded-md border border-[var(--grid)] bg-transparent px-2 py-1.5 text-sm";
   const defaultName = `${institution} ${accountType === "credit" ? "Card" : pretty(accountType)}`;
+  const [dragging, setDragging] = useState(false);
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       {!demoGone && (
-        <div className="flex items-center justify-between rounded-xl border border-dashed border-[var(--grid)] p-3 text-sm">
-          <span>Demo data is loaded. Remove it once you&apos;ve imported your own.</span>
-          <button className="rounded-md border border-[var(--grid)] px-3 py-1" onClick={async () => {
-            if (!confirm("Remove all demo accounts and transactions?")) return;
+        <Notice tone="info" action={
+          <button className={btn.secondary} onClick={async () => {
+            if (!confirm("Remove all demo accounts and transactions? Your imported data stays.")) return;
             await fetch("/api/import/commit", { method: "DELETE" }); setDemoGone(true);
           }}>Remove demo data</button>
-        </div>
+        }>
+          Demo data is still loaded. Remove it once your own accounts are in, so totals only count real money.
+        </Notice>
       )}
 
-      <label className="flex cursor-pointer flex-col items-center gap-1 rounded-xl border-2 border-dashed border-[var(--grid)] bg-[var(--surface-1)] p-8 text-sm hover:border-[var(--series-1)]"
-             onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) onFile(f); }}>
-        <span className="font-medium">{file ? file.name : "Choose or drop a CSV file"}</span>
-        <span className="text-xs text-[var(--text-secondary)]">One account per file</span>
+      <label
+        className={`flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed bg-panel px-6 py-10 text-center transition-colors duration-150 focus-within:border-accent ${
+          dragging ? "border-accent bg-accent-soft" : "border-line hover:border-accent/60"}`}
+        onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(e) => { e.preventDefault(); setDragging(false); const f = e.dataTransfer.files[0]; if (f) onFile(f); }}>
+        {file ? <FileSpreadsheet aria-hidden className="size-7 text-accent" /> : <FileUp aria-hidden className="size-7 text-muted" />}
+        <span className="font-medium">{file ? file.name : "Choose a CSV file or drop it here"}</span>
+        <span className="text-[13px] text-muted">{file ? "Choose a different file" : "One account per file"}</span>
         <input type="file" accept=".csv,text/csv" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f); e.target.value = ""; /* allow re-picking the same file */ }} />
       </label>
 
       {file && (
-        <div className="grid gap-3 rounded-xl bg-[var(--surface-1)] p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-4">
-          <label className="flex flex-col gap-1 text-xs text-[var(--text-secondary)]">Bank
-            <select className={input} value={institution} onChange={(e) => setInstitution(e.target.value)}>
-              {INSTITUTIONS.map((i) => <option key={i}>{i}</option>)}
-            </select></label>
-          <label className="flex flex-col gap-1 text-xs text-[var(--text-secondary)]">Account type
-            <select className={input} value={accountType} onChange={(e) => setAccountType(e.target.value as AccountType)}>
-              <option value="checking">Checking</option><option value="savings">Savings</option><option value="credit">Credit card</option>
-            </select></label>
-          <label className="flex flex-col gap-1 text-xs text-[var(--text-secondary)]">Account name
-            <input className={input} list="existing-accounts" placeholder={defaultName} value={accountName} onChange={(e) => setAccountName(e.target.value)} />
-            <datalist id="existing-accounts">{existing.map((a) => <option key={a.name} value={a.name}>{a.institution}</option>)}</datalist>
-          </label>
-          <label className="flex flex-col gap-1 text-xs text-[var(--text-secondary)]">
-            {accountType === "credit" ? "Amount owed now (optional)" : "Current balance (optional)"}
-            <input className={input} inputMode="decimal" placeholder={preview?.latestBalanceCents != null ? `from file: ${formatCents(Math.abs(preview.latestBalanceCents))}` : "e.g. 1234.56"}
-                   value={balance} onChange={(e) => setBalance(e.target.value)} />
-          </label>
-        </div>
+        <Panel title="Which account is this?">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <label className={fieldLabel}>Bank
+              <select className={field} value={institution} onChange={(e) => setInstitution(e.target.value)}>
+                {INSTITUTIONS.map((i) => <option key={i}>{i}</option>)}
+              </select></label>
+            <label className={fieldLabel}>Account type
+              <select className={field} value={accountType} onChange={(e) => setAccountType(e.target.value as AccountType)}>
+                <option value="checking">Checking</option><option value="savings">Savings</option><option value="credit">Credit card</option>
+              </select></label>
+            <label className={fieldLabel}>Account name
+              <input className={field} list="existing-accounts" placeholder={defaultName} value={accountName} onChange={(e) => setAccountName(e.target.value)} />
+              <datalist id="existing-accounts">{existing.map((a) => <option key={a.name} value={a.name}>{a.institution}</option>)}</datalist>
+            </label>
+            <label className={fieldLabel}>
+              {accountType === "credit" ? "Amount owed now (optional)" : "Current balance (optional)"}
+              <input className={`${field} num`} inputMode="decimal" placeholder={preview?.latestBalanceCents != null ? `From file: ${formatCents(Math.abs(preview.latestBalanceCents))}` : "e.g. 1234.56"}
+                     value={balance} onChange={(e) => setBalance(e.target.value)} />
+            </label>
+          </div>
+        </Panel>
       )}
 
-      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+      {error && <Notice tone="bad">{error}</Notice>}
 
       {preview && (
-        <div className="flex flex-col gap-3 rounded-xl bg-[var(--surface-1)] p-4 shadow-sm">
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm">
-            <span><strong>{preview.count}</strong> transactions{preview.dateRange ? ` · ${preview.dateRange.from} → ${preview.dateRange.to}` : ""}</span>
-            <span>Spending <strong>{formatCents(preview.spendingCents)}</strong></span>
-            <span className="text-[var(--text-secondary)]">{preview.movementCount} payments/transfers/income (not spending)</span>
-            {preview.otherCount > 0 && <span className="text-[var(--text-secondary)]">{preview.otherCount} uncategorized (fix later with rules)</span>}
-            {preview.skippedCount > 0 && <span className="text-amber-600">⚠ {preview.skippedCount} rows skipped (line {preview.skipped[0].line}: {preview.skipped[0].reason})</span>}
+        <Panel title="Check before importing" aside={preview.dateRange ? `${preview.dateRange.from} to ${preview.dateRange.to}` : undefined}>
+          <div className="flex flex-col gap-4">
+            <dl className="num grid grid-cols-2 gap-4 sm:grid-cols-4">
+              <div><dt className="text-[13px] text-muted">Transactions</dt><dd className="text-lg font-semibold">{preview.count}</dd></div>
+              <div><dt className="text-[13px] text-muted">Spending</dt><dd className="text-lg font-semibold">{formatCents(preview.spendingCents)}</dd></div>
+              <div><dt className="text-[13px] text-muted">Payments, transfers, income</dt><dd className="text-lg font-semibold">{preview.movementCount}</dd></div>
+              <div><dt className="text-[13px] text-muted">Uncategorized</dt><dd className="text-lg font-semibold">{preview.otherCount}</dd></div>
+            </dl>
+            {preview.skippedCount > 0 && (
+              <Notice tone="warn">{preview.skippedCount} rows couldn&apos;t be read and will be skipped. First one: line {preview.skipped[0].line}, {preview.skipped[0].reason}.</Notice>
+            )}
+            <div className="flex flex-col gap-1 rounded-lg bg-panel-2 px-4 py-3">
+              <label className="flex items-center gap-2.5 text-sm font-medium">
+                <input type="checkbox" className="size-4 accent-[var(--accent)]" checked={preview.flipped} onChange={(e) => setFlip(e.target.checked)} />
+                Charges are positive in this file, so flip the signs{flip === undefined && preview.flipped ? " (detected automatically)" : ""}
+              </label>
+              <p className="pl-[1.6rem] text-[13px] text-muted">Purchases should show as negative below, and payments or deposits as positive.</p>
+            </div>
+            <div className="-mx-5 overflow-x-auto px-5">
+              <table className="num w-full min-w-[640px] text-sm">
+                <thead className="text-left text-[13px] text-muted">
+                  <tr className="border-b border-line"><th className="py-2 pr-3 font-medium">Date</th><th className="pr-3 font-medium">Description</th><th className="pr-3 font-medium">Merchant</th><th className="pr-3 font-medium">Category</th><th className="text-right font-medium">Amount</th></tr>
+                </thead>
+                <tbody>{preview.sample.map((t, i) => (
+                  <tr key={i} className="border-b border-grid last:border-0">
+                    <td className="whitespace-nowrap py-2 pr-3 text-muted">{t.date}</td>
+                    <td className="pr-3">{t.description}</td>
+                    <td className="pr-3 text-muted">{t.merchant ?? "Unknown"}</td>
+                    <td className="pr-3 text-muted">{pretty(t.detailed.startsWith(t.category + "_") ? t.detailed.slice(t.category.length + 1) : t.category)}</td>
+                    <td className={`whitespace-nowrap text-right font-medium ${t.amountCents > 0 ? "text-good" : ""}`}>{t.amountCents > 0 ? "+" : ""}{formatCents(t.amountCents)}</td>
+                  </tr>))}
+                </tbody>
+              </table>
+            </div>
+            <button disabled={busy} onClick={commit} className={`${btn.primary} self-start`}>
+              {busy ? "Importing" : `Import ${preview.count} transactions into ${accountName || defaultName}`}
+            </button>
           </div>
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={preview.flipped} onChange={(e) => setFlip(e.target.checked)} />
-            Charges are positive in this file (flip signs){flip === undefined && preview.flipped ? " · auto-detected" : ""}
-          </label>
-          <p className="text-xs text-[var(--text-secondary)]">Check: purchases should show as negative and payments or deposits as positive.</p>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="text-left text-xs uppercase tracking-wide text-[var(--text-secondary)]">
-                <tr><th className="py-1">Date</th><th>Description</th><th>Merchant</th><th>Category</th><th className="text-right">Amount</th></tr>
-              </thead>
-              <tbody>{preview.sample.map((t, i) => (
-                <tr key={i} className="border-t border-[var(--grid)]">
-                  <td className="whitespace-nowrap py-1 pr-3 tabular-nums text-[var(--text-secondary)]">{t.date}</td>
-                  <td className="pr-3">{t.description}</td>
-                  <td className="pr-3 text-[var(--text-secondary)]">{t.merchant ?? "—"}</td>
-                  <td className="pr-3 text-[var(--text-secondary)]">{pretty(t.detailed.startsWith(t.category + "_") ? t.detailed.slice(t.category.length + 1) : t.category)}</td>
-                  <td className="whitespace-nowrap text-right tabular-nums">{t.amountCents > 0 ? "+" : ""}{formatCents(t.amountCents)}</td>
-                </tr>))}
-              </tbody>
-            </table>
-          </div>
-          <button disabled={busy} onClick={commit} className="self-start rounded-md bg-[var(--series-1)] px-4 py-2 text-sm font-medium text-white disabled:opacity-50">
-            {busy ? "Importing…" : `Import ${preview.count} transactions into “${accountName || defaultName}”`}
-          </button>
-        </div>
+        </Panel>
       )}
 
       {result && (
-        <p className="rounded-xl bg-[var(--surface-1)] p-4 text-sm shadow-sm">
-          ✓ {result} <Link href="/" className="underline">See dashboard</Link> · or import another file.
-        </p>
+        <Notice tone="good" action={<Link href="/" className={btn.secondary}>See overview</Link>}>
+          {result} You can import another file now.
+        </Notice>
       )}
     </div>
   );

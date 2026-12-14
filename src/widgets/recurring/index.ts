@@ -14,7 +14,7 @@ export default defineWidget<Record<string, never>, RecurringData>({
   type: "recurring",
   title: "Recurring charges",
   description: "Bills and subscriptions detected from your history, with price changes and what's due next.",
-  size: "md",
+  size: "sm",
   defaultConfig: {},
   load: ({ db, now }) => {
     const all = detectRecurring(db, now);
