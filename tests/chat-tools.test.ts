@@ -91,7 +91,7 @@ describe("chat tools", () => {
   it("searches transactions by merchant and account, amounts in dollars", () => {
     const r = searchTransactions(db, { text: "netflix", account: "Capital One", limit: 3 });
     expect(r.transactions).toHaveLength(3);
-    expect(r.transactions[0]).toMatchObject({ merchant: "Netflix", amount: -15.49, account: "Capital One Card" });
+    expect(r.transactions[0]).toMatchObject({ merchant: "Netflix", amount: -17.99, account: "Capital One Card" });
   });
 
   it("run_sql is read-only and single-statement", () => {

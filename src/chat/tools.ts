@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import type { DB } from "@/db/client";
 import { currentBudget, payPeriods } from "@/finance/pay-periods";
 import { getSavingsTarget } from "@/finance/settings";
+import { detectRecurring } from "@/finance/recurring";
 import { spendingBy, type SpendingGroup } from "@/finance/spending";
 import { isoDate, lastMonths, startOfMonth } from "@/lib/dates";
 
@@ -117,4 +118,13 @@ export function runReadOnlySql(dbFile: string, query: string, maxRows = 200) {
   } finally {
     ro.close();
   }
+}
+
+export function getRecurringCharges(db: DB, now: Date) {
+  return detectRecurring(db, now).map((c) => ({
+    merchant: c.merchant, kind: c.kind, category: c.category, cadence: c.cadence, account: c.account,
+    active: c.active, is_new: c.isNew, amount: usd(c.lastAmountCents), monthly_cost: usd(c.monthlyCostCents),
+    variable_amount: c.variable, next_expected: c.nextDate, last_charged: c.lastDate, first_seen: c.firstDate,
+    price_change: c.priceChange && { from: usd(c.priceChange.fromCents), to: usd(c.priceChange.toCents), on: c.priceChange.date },
+  }));
 }

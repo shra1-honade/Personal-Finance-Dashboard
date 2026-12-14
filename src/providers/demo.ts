@@ -77,8 +77,13 @@ export function generateDemo(now: Date, months = 12): SyncResult {
     txn("chk", day(8), -between(80, 140), "PG&E", "RENT_AND_UTILITIES", "RENT_AND_UTILITIES_GAS_AND_ELECTRICITY", "PG&E");
     txn("chk", day(10), -6500, "Comcast Internet", "RENT_AND_UTILITIES", "RENT_AND_UTILITIES_INTERNET_AND_CABLE", "Comcast");
     txn("sav", day(28), between(55, 75), "Interest Paid", "INCOME", "INCOME_INTEREST_EARNED", "SoFi");
-    for (const [merchant, cat, det, acct, d, cents] of SUBSCRIPTIONS)
-      txn(acct, day(d), -cents, merchant.toUpperCase(), cat, det, merchant);
+    for (const [merchant, cat, det, acct, d, cents] of SUBSCRIPTIONS) {
+      // Netflix raised its price 2 months ago (exercises price-increase detection).
+      const price = merchant === "Netflix" && m >= -1 ? 1799 : cents;
+      txn(acct, day(d), -price, merchant.toUpperCase(), cat, det, merchant);
+    }
+    // A subscription started 3 months ago (exercises "new recurring" detection).
+    if (m >= -2) txn("amex", day(3), -1299, "HEADSPACE", "PERSONAL_CARE", "PERSONAL_CARE_OTHER_PERSONAL_CARE", "Headspace");
 
     const purchases = 26 + Math.floor(rand() * 10);
     for (let i = 0; i < purchases; i++) {
