@@ -4,6 +4,7 @@ import type { DB } from "@/db/client";
 import { currentBudget, payPeriods } from "@/finance/pay-periods";
 import { getSavingsTarget } from "@/finance/settings";
 import { detectRecurring } from "@/finance/recurring";
+import { computeInsights } from "@/finance/insights";
 import { spendingBy, type SpendingGroup } from "@/finance/spending";
 import { isoDate, lastMonths, startOfMonth } from "@/lib/dates";
 
@@ -127,4 +128,8 @@ export function getRecurringCharges(db: DB, now: Date) {
     variable_amount: c.variable, next_expected: c.nextDate, last_charged: c.lastDate, first_seen: c.firstDate,
     price_change: c.priceChange && { from: usd(c.priceChange.fromCents), to: usd(c.priceChange.toCents), on: c.priceChange.date },
   }));
+}
+
+export function getInsights(db: DB, now: Date) {
+  return computeInsights(db, now).map(({ id, severity, title, detail }) => ({ id, severity, title, detail }));
 }

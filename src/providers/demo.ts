@@ -93,6 +93,11 @@ export function generateDemo(now: Date, months = 12): SyncResult {
     if (rand() < 0.15) txn("amex", day(14), -between(180, 520), "DELTA AIR LINES", "TRAVEL", "TRAVEL_FLIGHTS", "Delta Air Lines");
   }
 
+  // Recent anomalies (exercise the insights rules): an unusually large DoorDash order and a
+  // first-time big purchase.
+  txn("capone", new Date(now.getTime() - 3 * DAY), -11842, "DOORDASH", "FOOD_AND_DRINK", "FOOD_AND_DRINK_RESTAURANT", "DoorDash");
+  txn("amex", new Date(now.getTime() - 5 * DAY), -34900, "APPLE STORE", "GENERAL_MERCHANDISE", "GENERAL_MERCHANDISE_ELECTRONICS", "Apple Store");
+
   // Each card is autopaid in full from Chase on the 25th for everything charged before then.
   for (const [card, label] of [["capone", "CAPITAL ONE AUTOPAY"], ["amex", "AMEX EPAYMENT"]] as const) {
     for (let m = -months + 1; m <= 0; m++) {

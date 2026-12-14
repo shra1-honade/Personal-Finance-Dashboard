@@ -5,7 +5,7 @@ import type { DB } from "@/db/client";
 import { isoDate } from "@/lib/dates";
 import { getSavingsTarget } from "@/finance/settings";
 import {
-  getAccounts, getPayPeriods, getRecurringCharges, monthlyCashFlow, runReadOnlySql, searchTransactions, spendingBreakdown,
+  getAccounts, getInsights, getPayPeriods, getRecurringCharges, monthlyCashFlow, runReadOnlySql, searchTransactions, spendingBreakdown,
 } from "./tools";
 
 export const CHAT_MODEL = "claude-opus-5-5";
@@ -77,6 +77,12 @@ export function financeTools(db: DB, dbFile: string, now: Date) {
       description: "Savings target, the live budget for the current pay period (allowance, spent, remaining, per day), and the most recent biweekly pay periods: income, spending, allowance, left over, moved to savings, savings rate and whether each met the target.",
       inputSchema: z.object({ count: z.number().int().min(1).max(26).optional() }),
       run: (a) => json(getPayPeriods(db, now, a.count ?? 6)),
+    }),
+    betaZodTool({
+      name: "get_insights",
+      description: "The dashboard's current insights: paycheck pace vs. allowance, detailed categories running hot vs. the usual paycheck, unusual or first-time charges, subscription price increases and new subscriptions, fixed costs vs. allowance, savings streak. Good starting point for 'how am I doing?'.",
+      inputSchema: z.object({}),
+      run: () => json(getInsights(db, now)),
     }),
     betaZodTool({
       name: "get_recurring_charges",
