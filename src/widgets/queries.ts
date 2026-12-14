@@ -1,4 +1,1 @@
-import { sql } from "drizzle-orm";
-
-/** Effective category (user override wins). */
-export const effectiveCategory = sql`COALESCE(t.category_override, t.category)`;
+export { EFFECTIVE_CATEGORY as effectiveCategory, EFFECTIVE_DETAILED as effectiveDetailed } from "@/db/sql";

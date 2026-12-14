@@ -7,6 +7,7 @@ import { detectRecurring } from "@/finance/recurring";
 import { computeInsights } from "@/finance/insights";
 import { spendingBy, type SpendingGroup } from "@/finance/spending";
 import { isoDate, lastMonths, startOfMonth } from "@/lib/dates";
+import { EFFECTIVE_DETAILED } from "@/db/sql";
 
 /**
  * Read-only finance queries the chat assistant can call. Plain functions (no SDK types) so
@@ -39,7 +40,7 @@ export function searchTransactions(db: DB, a: {
   if (a.from) where.push(sql`t.date >= ${a.from}`);
   if (a.to) where.push(sql`t.date <= ${a.to}`);
   if (a.text) where.push(sql`(t.description LIKE ${like(a.text)} OR t.merchant LIKE ${like(a.text)})`);
-  if (a.category) where.push(sql`(c.slug = ${a.category} OR c.name LIKE ${like(a.category)} OR t.category_detailed LIKE ${like(a.category)})`);
+  if (a.category) where.push(sql`(c.slug = ${a.category} OR c.name LIKE ${like(a.category)} OR ${EFFECTIVE_DETAILED} LIKE ${like(a.category)})`);
   if (a.account) where.push(sql`a.name LIKE ${like(a.account)}`);
   if (a.min_amount !== undefined) where.push(sql`ABS(t.amount_cents) >= ${Math.round(a.min_amount * 100)}`);
   if (a.max_amount !== undefined) where.push(sql`ABS(t.amount_cents) <= ${Math.round(a.max_amount * 100)}`);
@@ -49,7 +50,7 @@ export function searchTransactions(db: DB, a: {
   const rows = db.all<{ date: string; description: string; merchant: string | null; amount_cents: number;
                         category: string; kind: string; detailed: string | null; account: string; pending: number }>(sql`
     SELECT t.date, t.description, t.merchant, t.amount_cents, c.name AS category, c.kind,
-           t.category_detailed AS detailed, a.name AS account, t.pending
+           ${EFFECTIVE_DETAILED} AS detailed, a.name AS account, t.pending
     FROM transactions t
     JOIN categories c ON c.slug = COALESCE(t.category_override, t.category)
     JOIN accounts a ON a.id = t.account_id

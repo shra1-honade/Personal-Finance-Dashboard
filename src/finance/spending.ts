@@ -1,11 +1,12 @@
 import { sql, type SQL } from "drizzle-orm";
 import type { DB } from "@/db/client";
+import { EFFECTIVE_DETAILED } from "@/db/sql";
 
 export type SpendingGroup = "category" | "category_detailed" | "merchant" | "account";
 
 const GROUP_EXPR: Record<SpendingGroup, SQL> = {
   category: sql`c.name`,
-  category_detailed: sql`COALESCE(t.category_detailed, c.slug)`,
+  category_detailed: EFFECTIVE_DETAILED,
   merchant: sql`COALESCE(t.merchant, t.description)`,
   account: sql`a.name`,
 };
@@ -16,7 +17,7 @@ export function spendingBy(
 ) {
   const key = GROUP_EXPR[opts.groupBy];
   const filter = opts.category
-    ? sql`AND (c.slug = ${opts.category} OR c.name = ${opts.category} OR t.category_detailed = ${opts.category})`
+    ? sql`AND (c.slug = ${opts.category} OR c.name = ${opts.category} OR ${EFFECTIVE_DETAILED} = ${opts.category})`
     : sql``;
   return db.all<{ label: string; cents: number; count: number }>(sql`
     SELECT ${key} AS label, -SUM(t.amount_cents) AS cents, COUNT(*) AS count

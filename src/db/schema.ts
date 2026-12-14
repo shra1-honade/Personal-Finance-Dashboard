@@ -62,6 +62,8 @@ export const transactions = sqliteTable("transactions", {
   categoryDetailed: text("category_detailed"),
   /** User's override; survives re-syncs. Effective = COALESCE(override, category). */
   categoryOverride: text("category_override").references(() => categories.slug),
+  /** Who set the override: 'manual' or 'rule:<pattern>'. Manual wins; rule overrides follow their rule. */
+  overrideSource: text("override_source"),
   pending: integer("pending", { mode: "boolean" }).notNull().default(false),
   notes: text("notes"),
   createdAt: createdAt(),
@@ -84,3 +86,13 @@ export const settings = sqliteTable("settings", {
   value: text("value", { mode: "json" }).$type<unknown>().notNull(),
   updatedAt: text("updated_at").notNull().default(sql`(datetime('now'))`),
 });
+
+/** "Transactions whose merchant/description contains X → category Y." Applied at ingest and on creation. */
+export const categoryRules = sqliteTable("category_rules", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  /** Lowercased substring matched against merchant, then description. */
+  pattern: text("pattern").notNull().unique(),
+  category: text("category").notNull().references(() => categories.slug),
+  createdAt: createdAt(),
+});
+export type CategoryRule = typeof categoryRules.$inferSelect;

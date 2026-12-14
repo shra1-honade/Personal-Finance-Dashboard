@@ -2,7 +2,7 @@ import { sql } from "drizzle-orm";
 import { isoDate, startOfMonth } from "@/lib/dates";
 import { prettyDetailed } from "@/finance/spending";
 import type { WidgetContext } from "../types";
-import { effectiveCategory } from "../queries";
+import { effectiveCategory, effectiveDetailed } from "../queries";
 
 export interface SpendingRow { slug: string; name: string; cents: number; children: { name: string; cents: number }[] }
 export interface SpendingData { month: string; totalCents: number; rows: SpendingRow[] }
@@ -12,10 +12,10 @@ export function loadSpending({ db, now }: WidgetContext, { top }: { top: number 
   const from = isoDate(startOfMonth(now));
   const to = isoDate(startOfMonth(now, 1));
   const detail = db.all<{ slug: string; name: string; detailed: string | null; cents: number }>(sql`
-    SELECT c.slug, c.name, t.category_detailed AS detailed, -SUM(t.amount_cents) AS cents
+    SELECT c.slug, c.name, ${effectiveDetailed} AS detailed, -SUM(t.amount_cents) AS cents
     FROM transactions t JOIN categories c ON c.slug = ${effectiveCategory}
     WHERE c.kind = 'expense' AND t.date >= ${from} AND t.date < ${to}
-    GROUP BY c.slug, t.category_detailed HAVING cents > 0`);
+    GROUP BY c.slug, detailed HAVING cents > 0`);
 
   const bySlug = new Map<string, SpendingRow>();
   for (const d of detail) {

@@ -6,6 +6,7 @@ import { currentBudget, payPeriods } from "./pay-periods";
 import { detectRecurring } from "./recurring";
 import { getSavingsTarget } from "./settings";
 import { prettyDetailed } from "./spending";
+import { EFFECTIVE_DETAILED } from "@/db/sql";
 
 export type Severity = "alert" | "warning" | "info" | "good";
 export interface Insight {
@@ -57,7 +58,7 @@ export function computeInsights(db: DB, now: Date): Insight[] {
     if (closed.length >= 3) {
       const first = closed[0].start;
       const hist = db.all<{ cat: string; slug: string; period: string; cents: number }>(sql`
-        SELECT COALESCE(t.category_detailed, c.slug) AS cat, c.slug, t.date AS period, -t.amount_cents AS cents
+        SELECT ${EFFECTIVE_DETAILED} AS cat, c.slug, t.date AS period, -t.amount_cents AS cents
         FROM transactions t JOIN categories c ON c.slug = COALESCE(t.category_override, t.category)
         WHERE c.kind = 'expense' AND t.date >= ${first} AND t.date <= ${cur.end}`);
       const avg = new Map<string, number>(); const now$ = new Map<string, number>(); const slugOf = new Map<string, string>();

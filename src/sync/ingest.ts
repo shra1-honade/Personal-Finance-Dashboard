@@ -1,6 +1,7 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
 import type { DB } from "@/db/client";
-import { accounts, balanceSnapshots, items, transactions, type Item } from "@/db/schema";
+import { accounts, balanceSnapshots, categoryRules, items, transactions, type Item } from "@/db/schema";
+import { matchRule } from "@/finance/rules";
 import { CATEGORY_SLUGS } from "@/db/categories";
 import { isoDate } from "@/lib/dates";
 import type { NormalizedTxn, SyncResult } from "@/providers/types";
@@ -43,6 +44,7 @@ export function ingest(db: DB, item: Item, result: SyncResult, now = new Date())
         .run();
     }
 
+    const rules = tx.select().from(categoryRules).all();
     const toRow = (t: NormalizedTxn) => {
       const accountId = accountIds.get(t.accountExternalId);
       if (accountId === undefined) throw new Error(`Unknown account ${t.accountExternalId} for txn ${t.externalId}`);
@@ -56,8 +58,11 @@ export function ingest(db: DB, item: Item, result: SyncResult, now = new Date())
 
     for (const t of [...result.added, ...result.modified]) {
       const row = toRow(t);
+      const rule = matchRule(rules, row.merchant, row.description);
+      const ruled = rule ? { categoryOverride: rule.category, overrideSource: `rule:${rule.pattern}` } : {};
       // categoryOverride and notes are deliberately NOT in `set`: user edits survive re-syncs.
-      tx.insert(transactions).values(row).onConflictDoUpdate({
+      // Rules apply on first insert; existing rows were handled when the rule was created.
+      tx.insert(transactions).values({ ...row, ...ruled }).onConflictDoUpdate({
         target: transactions.externalId,
         set: { accountId: row.accountId, date: row.date, amountCents: row.amountCents, merchant: row.merchant,
                description: row.description, category: row.category,
