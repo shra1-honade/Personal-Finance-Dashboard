@@ -23,12 +23,18 @@ Tokens are exposed as Tailwind colors (`bg-panel`, `text-muted`, `border-line`, 
 One family: **Archivo** (variable, width axis) via `next/font`. Body is 15px; tabular figures (`.num`) wherever money or dates sit in columns. The single display treatment (`.display`: narrower width, weight 650) is reserved for the main amount in a panel.
 
 ## Layout
-- Left rail in banknote green (top bar on mobile) with the five destinations plus Sync and Connect.
+- Left rail in banknote green with the five destinations plus Sync and Connect. Below `lg` the destinations become a five-tab bar along the bottom (thumb reach, 56px targets) and the top bar keeps only the name plus icon buttons for Sync and Connect.
 - Overview: full-width widgets get their own row; `md` widgets stack in a left column (2/3) and `sm` widgets in a right column (1/3), so neither column stretches the other.
 - Panels: 1px line border, 12px radius, no shadow. Sentence-case headings, no eyebrow labels, no ALL CAPS.
 
 ## Signature move
 The **pay-period strip** on *This paycheck*: the open period drawn as fourteen day-columns with what you spent each day, a dashed even-pace line through the allowance, outlined empty slots for days still ahead, and today marked. Beside it is one sentence with the amount left to spend before payday (or how far over you are).
+
+## Interaction details
+- The day strip is a row of buttons (arrow keys, Home and End move between days); a live readout above it shows the selected day's amount against the even pace.
+- Under the headline, "Where it went" / "Biggest so far" lists the top three detailed categories this paycheck, each linking to its filtered transactions.
+- When recurring bills make the target unreachable, the paycheck panel and Settings say so once and offer a reachable target (most you could save, minus 10% of pay for everyday spending, rounded down to 5%).
+- Scrollable tables are focusable regions; touch targets are at least 44px below `sm`.
 
 ## Rules kept
 - Status is always icon + word (lucide icons); color only reinforces it.

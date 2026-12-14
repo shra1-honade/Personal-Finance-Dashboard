@@ -50,6 +50,15 @@ describe("category rules", () => {
     expect(cat("b")).toEqual({ cat: "TRAVEL", src: "manual" });
   });
 
+  it("undo after delete re-applies the rule to the same rows", () => {
+    const applied = upsertRule(db, "blue bottle", "ENTERTAINMENT");
+    const removed = deleteRule(db, listRules(db).find((r) => r.pattern === "blue bottle")!.id)!;
+    expect(removed).toMatchObject({ pattern: "blue bottle", category: "ENTERTAINMENT" });
+    expect(removed.restored).toBe(applied);
+    expect(upsertRule(db, removed.pattern, removed.category)).toBe(applied);
+    expect(cat("a").cat).toBe("ENTERTAINMENT");
+  });
+
   it("re-sync does not undo overrides", () => {
     upsertRule(db, "blue bottle", "ENTERTAINMENT");
     ingest(db, item, { accounts: [], added: [], modified: [txn("a", "Blue Bottle", -550)], removed: [] }, now);

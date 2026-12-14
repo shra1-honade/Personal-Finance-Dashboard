@@ -7,14 +7,17 @@ import { prettyDetailed } from "@/finance/spending";
 import { CategorySelect } from "@/components/category-select";
 import { Search, SearchX } from "lucide-react";
 import { Empty, PageHeader, btn, field, fieldLabel } from "@/components/ui";
+import { SearchShortcut } from "@/components/search-shortcut";
 
 export const dynamic = "force-dynamic";
-const LIMIT = 300;
+const PAGE = 300;
+const MAX = 5000;
 
-type Params = { q?: string; category?: string; account?: string; from?: string; to?: string; kind?: string };
+type Params = { q?: string; category?: string; account?: string; from?: string; to?: string; kind?: string; limit?: string };
 
 export default async function TransactionsPage({ searchParams }: { searchParams: Promise<Params> }) {
   const p = await searchParams;
+  const LIMIT = Math.min(MAX, Math.max(PAGE, Math.floor(Number(p.limit) || PAGE)));
   const db = getDb();
   const where: SQL[] = [sql`1 = 1`];
   if (p.q) where.push(sql`(t.merchant LIKE ${`%${p.q}%`} OR t.description LIKE ${`%${p.q}%`})`);
@@ -41,7 +44,9 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
     WHERE ${filter}`)!;
   const categories = db.all<{ slug: string; name: string; kind: string }>(sql`SELECT slug, name, kind FROM categories ORDER BY kind, name`);
   const accounts = db.all<{ id: number; name: string }>(sql`SELECT id, name FROM accounts ORDER BY name`);
-  const active = Object.values(p).some(Boolean);
+  const active = Object.entries(p).some(([k, v]) => k !== "limit" && Boolean(v));
+  const more = new URLSearchParams(Object.entries(p).filter(([, v]) => v) as [string, string][]);
+  more.set("limit", String(Math.min(MAX, LIMIT + PAGE)));
   const day = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
   const weekday = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" });
 
@@ -53,7 +58,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
         <label className={`${fieldLabel} min-w-[14rem] flex-1`}>Search
           <span className="relative block">
             <Search aria-hidden className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted" />
-            <input name="q" defaultValue={p.q} placeholder="Merchant or description" className={`${field} w-full pl-8`} />
+            <input id="q" name="q" defaultValue={p.q} placeholder="Merchant or description (press /)" aria-keyshortcuts="/" className={`${field} w-full pl-8`} />
           </span>
         </label>
         <label className={fieldLabel}>Category
@@ -85,7 +90,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
 
       <div className="flex flex-col overflow-hidden rounded-xl border border-line bg-panel">
         <div className="num flex flex-wrap items-baseline gap-x-8 gap-y-1 border-b border-line px-5 py-3.5 text-sm">
-          <span><strong className="font-semibold">{totals.n.toLocaleString("en-US")}</strong> <span className="text-muted">transactions{totals.n > LIMIT ? `, newest ${LIMIT} shown` : ""}</span></span>
+          <span><strong className="font-semibold">{totals.n.toLocaleString("en-US")}</strong> <span className="text-muted">transactions{totals.n > LIMIT ? `, newest ${LIMIT.toLocaleString("en-US")} shown` : ""}</span></span>
           <span><span className="text-muted">Spent</span> <strong className="font-semibold">{formatCents(totals.outflow ?? 0)}</strong></span>
           <span><span className="text-muted">Came in</span> <strong className="font-semibold">{formatCents(totals.inflow ?? 0)}</strong></span>
           <span className="text-[13px] text-muted sm:ml-auto">Transfers aren&apos;t counted in totals</span>
@@ -97,7 +102,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
             </Empty>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Transactions table">
             <table className="num w-full min-w-[760px] text-sm">
               <thead className="sticky top-0 bg-panel-2 text-left text-[13px] text-muted">
                 <tr>
@@ -141,7 +146,16 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
             </table>
           </div>
         )}
+        {totals.n > LIMIT && LIMIT < MAX && (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-3 text-sm">
+            <span className="text-muted">Showing the newest {LIMIT.toLocaleString("en-US")} of {totals.n.toLocaleString("en-US")}.</span>
+            <Link href={`/transactions?${more}`} scroll={false} className={btn.secondary}>
+              Show {Math.min(PAGE, totals.n - LIMIT).toLocaleString("en-US")} more
+            </Link>
+          </div>
+        )}
       </div>
+      <SearchShortcut target="q" />
     </div>
   );
 }

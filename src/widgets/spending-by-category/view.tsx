@@ -20,7 +20,7 @@ export function SpendingView({ data }: { data: SpendingData }) {
         {data.rows.map((r) => (
           <li key={r.slug}>
             <details className="group">
-              <summary className="grid cursor-pointer list-none grid-cols-[minmax(7rem,11rem)_1fr_5.5rem] items-center gap-3 rounded-md px-2 py-1.5 text-sm transition-colors duration-150 hover:bg-panel-2 [&::-webkit-details-marker]:hidden"
+              <summary className="grid cursor-pointer list-none grid-cols-[minmax(7rem,11rem)_1fr_5.5rem] items-center gap-3 rounded-md px-2 py-3 text-sm transition-colors duration-150 hover:bg-panel-2 sm:py-1.5 [&::-webkit-details-marker]:hidden"
                        title={`${r.name}: ${formatCents(r.cents)} (${Math.round((r.cents / data.totalCents) * 100)}% of spending)`}>
                 <span className="flex min-w-0 items-center gap-1">
                   <ChevronRight aria-hidden className="size-3.5 shrink-0 text-muted transition-transform duration-150 group-open:rotate-90" />
@@ -38,7 +38,7 @@ export function SpendingView({ data }: { data: SpendingData }) {
                   </li>
                 ))}
                 <li className="pt-1">
-                  <Link href={`/transactions?category=${encodeURIComponent(r.slug)}&kind=expense&from=${monthStart}`} className="font-medium text-accent hover:underline">See transactions</Link>
+                  <Link href={`/transactions?category=${encodeURIComponent(r.slug)}&kind=expense&from=${monthStart}`} className="inline-flex min-h-11 items-center font-medium text-accent hover:underline sm:min-h-0">See transactions</Link>
                 </li>
               </ul>
             </details>

@@ -2,15 +2,17 @@ import { defineWidget } from "../types";
 import { computeInsights, type Insight } from "@/finance/insights";
 import { InsightsView } from "./view";
 
-export default defineWidget<{ max: number }, { insights: Insight[]; hidden: number }>({
+export default defineWidget<{ max: number }, { insights: Insight[]; max: number }>({
   type: "insights",
   title: "Insights",
-  description: "What needs attention: paycheck pace, categories running hot, unusual charges, price increases.",
+  description: "What needs attention: categories running hot, unusual charges, price increases, fixed costs.",
   size: "md",
-  defaultConfig: { max: 6 },
-  load: ({ db, now }, { max }) => {
-    const all = computeInsights(db, now);
-    return { insights: all.slice(0, max), hidden: Math.max(0, all.length - max) };
-  },
+  defaultConfig: { max: 5 },
+  load: ({ db, now }, { max }) => ({
+    // The paycheck widget already states this paycheck's pace; don't say it twice on the dashboard.
+    // (The Ask chat still gets the paycheck insights through get_insights.)
+    insights: computeInsights(db, now).filter((i) => !i.id.startsWith("paycheck-")),
+    max,
+  }),
   Component: InsightsView,
 });

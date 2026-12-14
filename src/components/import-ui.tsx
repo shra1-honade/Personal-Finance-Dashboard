@@ -139,7 +139,7 @@ export function ImportUI({ existing, hasDemo }: { existing: { name: string; inst
               </label>
               <p className="pl-[1.6rem] text-[13px] text-muted">Purchases should show as negative below, and payments or deposits as positive.</p>
             </div>
-            <div className="-mx-5 overflow-x-auto px-5">
+            <div className="-mx-5 overflow-x-auto px-5" tabIndex={0} role="region" aria-label="Preview of the first rows">
               <table className="num w-full min-w-[640px] text-sm">
                 <thead className="text-left text-[13px] text-muted">
                   <tr className="border-b border-line"><th className="py-2 pr-3 font-medium">Date</th><th className="pr-3 font-medium">Description</th><th className="pr-3 font-medium">Merchant</th><th className="pr-3 font-medium">Category</th><th className="text-right font-medium">Amount</th></tr>

@@ -134,10 +134,12 @@ export function computeInsights(db: DB, now: Date): Insight[] {
     const allowance = avgIncome * (1 - target);
     const share = fixedPerPaycheck / allowance;
     if (share >= 0.5) {
+      const most = Math.max(0, Math.floor((1 - fixedPerPaycheck / avgIncome) * 100));
       out.push({ id: "fixed-costs", severity: share >= 1 ? "alert" : "info",
-        title: `Recurring bills use ${pct(share)} of your ${pct(1 - target)} allowance`,
+        href: share >= 1 ? "/settings#target" : undefined,
+        title: share >= 1 ? `${pct(target)} isn't reachable with your current bills` : `Recurring bills use ${pct(share)} of your ${pct(1 - target)} allowance`,
         detail: share >= 1
-          ? `Fixed costs average ${formatCents(Math.round(fixedPerPaycheck))} per paycheck against an allowance of ${formatCents(Math.round(allowance))}, so ${pct(target)} isn't reachable until a fixed cost drops (or income rises).`
+          ? `Fixed costs average ${formatCents(Math.round(fixedPerPaycheck))} per paycheck, more than your ${formatCents(Math.round(allowance))} allowance. The most you could save is about ${most}%. See a reachable target in Settings.`
           : `Fixed costs average ${formatCents(Math.round(fixedPerPaycheck))} per paycheck, leaving ${formatCents(Math.round(allowance - fixedPerPaycheck))} for everything else.` });
     }
   }

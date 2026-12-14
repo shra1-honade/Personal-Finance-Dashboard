@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import Link from "next/link";
 import { ChevronRight, MessageSquareText, Sparkles } from "lucide-react";
 import type { Insight, Severity } from "@/finance/insights";
@@ -6,14 +7,16 @@ import { Empty, TONE, type Tone } from "@/components/ui";
 
 const TONE_OF: Record<Severity, Tone> = { alert: "bad", warning: "warn", info: "info", good: "good" };
 
-export function InsightsView({ data }: { data: { insights: Insight[]; hidden: number } }) {
+export function InsightsView({ data }: { data: { insights: Insight[]; max: number } }) {
+  const [all, setAll] = useState(false);
   if (!data.insights.length) {
     return <Empty icon={Sparkles} title="Nothing unusual right now">Spending is in line with your own history and your savings target.</Empty>;
   }
+  const hidden = Math.max(0, data.insights.length - data.max);
   return (
     <div className="flex flex-col gap-3">
       <ul className="-mx-2 flex flex-col">
-        {data.insights.map((i) => {
+        {(all ? data.insights : data.insights.slice(0, data.max)).map((i) => {
           const t = TONE[TONE_OF[i.severity]];
           const body = (
             <div className="flex items-start gap-3 rounded-lg px-2 py-2.5 transition-colors duration-150 group-hover:bg-panel-2">
@@ -32,11 +35,19 @@ export function InsightsView({ data }: { data: { insights: Insight[]; hidden: nu
           );
         })}
       </ul>
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-muted">
-        <span>{data.hidden > 0 ? `${data.hidden} more not shown. ` : ""}Compared with your own history and savings target.</span>
-        <Link href="/chat" className="inline-flex items-center gap-1.5 font-medium text-accent hover:underline">
-          <MessageSquareText aria-hidden className="size-4" />Ask about these
-        </Link>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[13px] text-muted">
+        <span>Compared with your own history and savings target.</span>
+        <span className="flex flex-wrap items-center gap-x-4">
+          {hidden > 0 && (
+            <button type="button" onClick={() => setAll((v) => !v)} aria-expanded={all}
+                    className="inline-flex min-h-11 items-center font-medium text-accent hover:underline sm:min-h-8">
+              {all ? "Show fewer" : `Show ${hidden} more`}
+            </button>
+          )}
+          <Link href="/chat" className="inline-flex min-h-11 items-center gap-1.5 font-medium text-accent hover:underline sm:min-h-8">
+            <MessageSquareText aria-hidden className="size-4" />Ask about these
+          </Link>
+        </span>
       </div>
     </div>
   );

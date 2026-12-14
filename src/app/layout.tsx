@@ -13,20 +13,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={archivo.variable}>
       <body className="min-h-screen lg:grid lg:grid-cols-[232px_1fr]">
-        <aside className="bg-rail text-rail-ink lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 lg:flex-col lg:flex-nowrap lg:items-stretch lg:gap-6 lg:px-4 lg:py-6">
-            <a href="/" className="flex shrink-0 items-center gap-2.5 px-2 text-rail-ink">
-              <Mark />
-              <span className="text-[17px] font-semibold tracking-[-0.01em]">Finance</span>
-            </a>
-            <Nav />
-          </div>
-          <div className="flex gap-1 border-t border-rail-hover px-4 py-2 lg:mt-auto lg:flex-col lg:py-4">
+        <aside className="flex items-center justify-between bg-rail px-3 py-1.5 text-rail-ink lg:sticky lg:top-0 lg:h-screen lg:flex-col lg:items-stretch lg:justify-start lg:px-4 lg:py-6">
+          <a href="/" className="flex min-h-11 shrink-0 items-center gap-2.5 px-2 text-rail-ink lg:mb-6">
+            <Mark />
+            <span className="text-[17px] font-semibold tracking-[-0.01em]">Finance</span>
+          </a>
+          <Nav />
+          <div className="flex items-start gap-1 lg:mt-auto lg:flex-col lg:items-stretch lg:border-t lg:border-rail-hover lg:pt-4">
             <SyncButton />
             <ConnectBank />
           </div>
         </aside>
-        <main className="mx-auto w-full max-w-[1240px] px-5 py-7 sm:px-8 lg:py-10">{children}</main>
+        <main className="mx-auto w-full max-w-[1240px] px-5 pb-28 pt-6 sm:px-8 lg:py-10">{children}</main>
       </body>
     </html>
   );

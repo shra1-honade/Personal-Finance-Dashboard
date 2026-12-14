@@ -20,12 +20,12 @@ export function SyncButton() {
           } catch { setMsg("Sync failed. Check the server is running."); }
           finally { setBusy(false); }
         }}
-        className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-rail-muted transition-colors duration-150 hover:bg-rail-hover/60 hover:text-rail-ink disabled:opacity-60"
+        className="flex min-h-11 min-w-11 items-center justify-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-rail-muted lg:min-h-0 lg:w-full lg:justify-start transition-colors duration-150 hover:bg-rail-hover/60 hover:text-rail-ink disabled:opacity-60"
       >
         <RefreshCw aria-hidden className={`size-4 ${busy ? "animate-spin" : ""}`} strokeWidth={1.75} />
-        {busy ? "Syncing" : "Sync accounts"}
+        <span className="max-lg:sr-only">{busy ? "Syncing" : "Sync accounts"}</span>
       </button>
-      {msg && <span role="status" className="px-3 text-xs text-rail-muted">{msg}</span>}
+      {msg && <span role="status" className="max-w-[14rem] px-3 text-xs text-rail-muted">{msg}</span>}
     </div>
   );
 }

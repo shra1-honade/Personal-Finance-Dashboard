@@ -4,14 +4,14 @@ import { CircleCheck, Info, OctagonAlert, TriangleAlert, type LucideIcon } from 
 /** One control vocabulary for every screen. */
 export const btn = {
   primary:
-    "inline-flex items-center justify-center gap-1.5 rounded-md bg-accent px-3.5 py-2 text-sm font-medium text-accent-ink transition-[filter,opacity] duration-150 hover:brightness-110 active:brightness-95 disabled:cursor-not-allowed disabled:opacity-50",
+    "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md bg-accent sm:min-h-0 px-3.5 py-2 text-sm font-medium text-accent-ink transition-[filter,opacity] duration-150 hover:brightness-110 active:brightness-95 disabled:cursor-not-allowed disabled:opacity-50",
   secondary:
-    "inline-flex items-center justify-center gap-1.5 rounded-md border border-line bg-panel px-3.5 py-2 text-sm font-medium text-ink transition-colors duration-150 hover:bg-panel-2 disabled:cursor-not-allowed disabled:opacity-50",
+    "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md border border-line sm:min-h-0 bg-panel px-3.5 py-2 text-sm font-medium text-ink transition-colors duration-150 hover:bg-panel-2 disabled:cursor-not-allowed disabled:opacity-50",
   quiet:
     "inline-flex items-center gap-1 rounded text-sm font-medium text-accent underline-offset-4 hover:underline disabled:opacity-50",
 };
 export const field =
-  "rounded-md border border-line bg-panel px-3 py-2 text-sm text-ink placeholder:text-muted transition-colors duration-150 hover:border-muted/60 focus:border-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-[var(--focus)]";
+  "min-h-11 sm:min-h-0 rounded-md border border-line bg-panel px-3 py-2 text-sm text-ink placeholder:text-muted transition-colors duration-150 hover:border-muted/60 focus:border-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-[var(--focus)]";
 export const fieldLabel = "flex flex-col gap-1.5 text-[13px] font-medium text-muted";
 
 export function PageHeader({ title, lede, actions }: { title: string; lede?: ReactNode; actions?: ReactNode }) {

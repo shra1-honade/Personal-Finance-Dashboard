@@ -35,13 +35,15 @@ export function upsertRule(db: DB, rawPattern: string, category: string): number
 }
 
 /** Delete a rule; transactions it categorized go back to the source category. */
-export function deleteRule(db: DB, id: number) {
-  db.transaction((tx) => {
+/** Deletes a rule and puts back the bank's category on the rows it set. Returns what was removed, for undo. */
+export function deleteRule(db: DB, id: number): { pattern: string; category: string; restored: number } | null {
+  return db.transaction((tx) => {
     const rule = tx.select().from(categoryRules).where(eq(categoryRules.id, id)).get();
-    if (!rule) return;
-    tx.run(sql`UPDATE transactions SET category_override = NULL, override_source = NULL
+    if (!rule) return null;
+    const res = tx.run(sql`UPDATE transactions SET category_override = NULL, override_source = NULL
                WHERE override_source = ${"rule:" + rule.pattern}`);
     tx.delete(categoryRules).where(eq(categoryRules.id, id)).run();
+    return { pattern: rule.pattern, category: rule.category, restored: res.changes };
   });
 }
 

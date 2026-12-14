@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-14 (session 6)_
+_Last updated: 2026-12-14 (session 7)_
 
 ## Done
 - **2026-12-12 · M0 scaffold**: schema and migration, atomic ingest, demo provider (12 months), Plaid provider (untested), widgets (net worth, spending by category, cash flow), transactions page, 18 tests, Docker, CI. Branch `ccr-565f3527-4qvw2d`.
@@ -13,6 +13,18 @@ _Last updated: 2026-12-14 (session 6)_
 - **2026-12-14 · No-keys feature batch**: recurring charges and subscription audit; Insights card (rule-based, paycheck-relative); inline category editing + merchant rules + transaction filters; **CSV import** (Chase / SoFi / Capital One / Amex / generic) with preview, auto sign-flip, dedupe, "remove demo data". New chat tools: `get_insights`, `get_recurring_charges`. 58 tests.
 
 - **2026-12-14 · UI redesign** (frontend-design + impeccable skills): new tokens and Archivo type, green nav rail (top bar on mobile), shared UI primitives (`src/components/ui.tsx`), lucide icons in place of unicode glyphs, *This paycheck* hero with the 14-day spending strip (`dailySpending` in `pay-periods.ts`), two-column overview bands, and restyled Transactions, Ask, Import and Settings. Spec: `docs/VISUAL.md`.
+- **2026-12-14 · impeccable critique + fixes**: the critique scored the Overview 27/40 with 17 findings. Fixed all P1 and P2 findings (F1–F11):
+  - "Kept" column and an explanation of it.
+  - "Where it went" drivers under the headline.
+  - The duplicate overage insight is gone, and Insights has a show-all toggle.
+  - Reachable-target suggestion (`checkTarget`) in the paycheck panel, Insights and Settings, with one-click "Use N%".
+  - The keyboard- and tap-accessible day strip has a readout.
+  - Bottom tab bar on phones.
+  - Focusable scroll regions and 44px touch targets.
+  - Undo after deleting a rule.
+  - Transactions "Show more" paging and the `/` shortcut to search.
+
+  axe: 0 violations (was 1 serious on phone). 60 tests.
 
 ## In progress
 - Nothing.
@@ -35,6 +47,7 @@ _Last updated: 2026-12-14 (session 6)_
 7. Is "saved" = income − spending (current) or = moved to savings ÷ income? Check against real data.
 
 ## Known gaps
+- Remaining impeccable P3s (not done): recurring list repeats cadence and account (F12), uneven column heights on the overview (F13), "connection" wording (F14), definitions scattered in footnotes (F15), net-worth chart has no scale (F16), three link styles (F17). Day-strip columns are 19px wide on phones; the arrow keys and readout cover it.
 - CSV formats were inferred, not verified against real exports. Detection is header-based, so check the preview on first import.
 - CSV-imported and (future) Plaid-synced copies of the same account would double count. Needs a merge step at M1.
 - Plaid flow not run against the sandbox (no keys; plaid.com is blocked in the cloud sandbox).

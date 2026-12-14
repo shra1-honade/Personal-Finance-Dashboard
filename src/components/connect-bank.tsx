@@ -33,12 +33,12 @@ export function ConnectBank() {
           if (!res.ok) return setError("Plaid isn't set up yet. Add keys to .env (see .env.example).");
           setLinkToken((await res.json()).linkToken);
         }}
-        className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-rail-muted transition-colors duration-150 hover:bg-rail-hover/60 hover:text-rail-ink"
+        className="flex min-h-11 min-w-11 items-center justify-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-rail-muted lg:min-h-0 lg:w-full lg:justify-start transition-colors duration-150 hover:bg-rail-hover/60 hover:text-rail-ink"
       >
         <Landmark aria-hidden className="size-4" strokeWidth={1.75} />
-        Connect a bank
+        <span className="max-lg:sr-only">Connect a bank</span>
       </button>
-      {error && <span role="alert" className="px-3 text-xs leading-snug text-rail-ink">{error}</span>}
+      {error && <span role="alert" className="max-w-[14rem] px-3 text-xs leading-snug text-rail-ink">{error}</span>}
     </div>
   );
 }
