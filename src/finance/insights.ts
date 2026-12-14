@@ -82,7 +82,10 @@ export function computeInsights(db: DB, now: Date): Insight[] {
   }
 
   // 3. Unusual charges in the last 14 days: way above that merchant's norm, or a big first-timer.
+  //    "First-time" needs ≥ 60 days of earlier history to mean anything (fresh imports).
   const since = addDays(today, -14);
+  const historyStart = db.get<{ d: string | null }>(sql`SELECT MIN(date) AS d FROM transactions`)?.d ?? today;
+  const enoughHistory = Date.parse(since) - Date.parse(historyStart) >= 60 * DAY;
   const recent = db.all<{ merchant: string; date: string; cents: number; account: string }>(sql`
     SELECT COALESCE(t.merchant, t.description) AS merchant, t.date, -t.amount_cents AS cents, a.name AS account
     FROM transactions t JOIN categories c ON c.slug = COALESCE(t.category_override, t.category)
@@ -100,7 +103,7 @@ export function computeInsights(db: DB, now: Date): Insight[] {
           title: `${r.merchant} ${formatCents(r.cents)} on ${r.date.slice(5)}`,
           detail: `About ${(r.cents / med).toFixed(1)}× your usual ${formatCents(Math.round(med))} there (${r.account}).` });
       }
-    } else if (prior.length === 0 && r.cents >= 10000) {
+    } else if (prior.length === 0 && r.cents >= 10000 && enoughHistory) {
       out.push({ id: `first-${r.merchant}-${r.date}`, severity: "info", href,
         title: `New: ${r.merchant} ${formatCents(r.cents)}`,
         detail: `First charge from this merchant (${r.account}, ${r.date.slice(5)}). Expected?` });

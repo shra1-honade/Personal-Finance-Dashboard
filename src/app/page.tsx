@@ -32,7 +32,7 @@ export default async function Dashboard() {
 
       {connections.length === 0 && (
         <p className="rounded-lg border border-dashed border-[var(--grid)] p-6 text-sm text-[var(--text-secondary)]">
-          No accounts yet. Connect a bank, or run <code>npm run seed</code> for demo data.
+          No accounts yet. <a href="/import" className="underline">Import a CSV</a> from your bank, connect one with Plaid, or run <code>npm run seed</code> for demo data.
         </p>
       )}
       {connections.filter((c) => c.status !== "ok").map((c) => (

@@ -14,6 +14,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/" className="text-[var(--text-secondary)] hover:text-[var(--text-primary)]">Dashboard</Link>
             <Link href="/transactions" className="text-[var(--text-secondary)] hover:text-[var(--text-primary)]">Transactions</Link>
             <Link href="/chat" className="text-[var(--text-secondary)] hover:text-[var(--text-primary)]">Ask</Link>
+            <Link href="/import" className="text-[var(--text-secondary)] hover:text-[var(--text-primary)]">Import</Link>
             <Link href="/settings" className="ml-auto text-[var(--text-secondary)] hover:text-[var(--text-primary)]">Settings</Link>
           </nav>
         </header>

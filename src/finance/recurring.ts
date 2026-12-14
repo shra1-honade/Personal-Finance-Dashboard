@@ -30,7 +30,7 @@ export interface RecurringCharge {
   monthlyCostCents: number;   // normalized to a month
   variable: boolean;          // amount varies >10% (utilities)
   priceChange: { fromCents: number; toCents: number; date: string } | null;
-  isNew: boolean;             // first seen within ~75 days
+  isNew: boolean;             // first seen within ~75 days, with ≥ 45 days of earlier history
   active: boolean;            // seen within 1.5 cycles
 }
 
@@ -52,6 +52,9 @@ export function detectRecurring(db: DB, now: Date): RecurringCharge[] {
     JOIN accounts a ON a.id = t.account_id
     WHERE c.kind = 'expense' AND t.amount_cents < 0 AND t.date >= ${addDays(today, -400)} AND t.pending = 0
     ORDER BY t.date`);
+
+  // "New" only means something if we had history before it started.
+  const historyStart = db.get<{ d: string | null }>(sql`SELECT MIN(date) AS d FROM transactions`)?.d ?? today;
 
   const groups = new Map<string, typeof rows>();
   for (const r of rows) {
@@ -97,7 +100,7 @@ export function detectRecurring(db: DB, now: Date): RecurringCharge[] {
       lastAmountCents: last.cents, typicalAmountCents: Math.round(typical),
       monthlyCostCents: Math.round(((variable ? typical : last.cents) * 30.44) / c.days),
       variable, priceChange,
-      isNew: days(byDate[0].date, today) <= 75,
+      isNew: days(byDate[0].date, today) <= 75 && days(historyStart, byDate[0].date) >= 45,
       active: days(last.date, today) <= c.days * 1.5 + 3,
     });
   }
