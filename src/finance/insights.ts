@@ -139,7 +139,7 @@ export function computeInsights(db: DB, now: Date): Insight[] {
         href: share >= 1 ? "/settings#target" : undefined,
         title: share >= 1 ? `${pct(target)} isn't reachable with your current bills` : `Recurring bills use ${pct(share)} of your ${pct(1 - target)} allowance`,
         detail: share >= 1
-          ? `Fixed costs average ${formatCents(Math.round(fixedPerPaycheck))} per paycheck, more than your ${formatCents(Math.round(allowance))} allowance. The most you could save is about ${most}%. See a reachable target in Settings.`
+          ? `Fixed costs average ${formatCents(Math.round(fixedPerPaycheck))} per paycheck, more than your typical ${formatCents(Math.round(allowance))} allowance. The most you could save is about ${most}%. See a reachable target in Settings.`
           : `Fixed costs average ${formatCents(Math.round(fixedPerPaycheck))} per paycheck, leaving ${formatCents(Math.round(allowance - fixedPerPaycheck))} for everything else.` });
     }
   }

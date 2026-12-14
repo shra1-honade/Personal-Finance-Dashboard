@@ -54,3 +54,20 @@ export function setTransactionCategory(db: DB, id: number, category: string | nu
     .set({ categoryOverride: category || null, overrideSource: category ? "manual" : null })
     .where(eq(transactions.id, id)).run();
 }
+
+/**
+ * The Transactions page's category change. "Only this one" marks the row manual. "Every … charge"
+ * creates a rule; the clicked row stays rule-owned when the rule covers it, so deleting the rule
+ * really does put back the bank's category everywhere. Returns how many rows changed.
+ */
+export function applyCategoryChoice(db: DB, input: { id: number; category: string; merchantPattern?: string }): number {
+  if (input.merchantPattern) {
+    const changed = upsertRule(db, input.merchantPattern, input.category);
+    const row = db.get<{ category_override: string | null }>(sql`SELECT category_override FROM transactions WHERE id = ${input.id}`);
+    if (row?.category_override === input.category) return changed;
+    setTransactionCategory(db, input.id, input.category);
+    return changed + 1;
+  }
+  setTransactionCategory(db, input.id, input.category);
+  return 1;
+}

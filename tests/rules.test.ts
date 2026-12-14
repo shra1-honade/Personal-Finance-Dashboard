@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { openDb, type DB } from "@/db/client";
 import { items, transactions, type Item } from "@/db/schema";
 import { ingest } from "@/sync/ingest";
-import { deleteRule, listRules, setTransactionCategory, upsertRule } from "@/finance/rules";
+import { applyCategoryChoice, deleteRule, listRules, setTransactionCategory, upsertRule } from "@/finance/rules";
 import { spendingBy } from "@/finance/spending";
 import type { SyncResult } from "@/providers/types";
 
@@ -57,6 +57,21 @@ describe("category rules", () => {
     expect(removed.restored).toBe(applied);
     expect(upsertRule(db, removed.pattern, removed.category)).toBe(applied);
     expect(cat("a").cat).toBe("ENTERTAINMENT");
+  });
+
+  it("'Every … charge' then deleting the rule restores the clicked row too", () => {
+    const id = db.select().from(transactions).where(eq(transactions.externalId, "a")).get()!.id;
+    applyCategoryChoice(db, { id, category: "ENTERTAINMENT", merchantPattern: "Blue Bottle" });
+    expect(cat("a")).toEqual({ cat: "ENTERTAINMENT", src: "rule:blue bottle" });
+    deleteRule(db, listRules(db).find((r) => r.pattern === "blue bottle")!.id);
+    expect(cat("a")).toEqual({ cat: "FOOD_AND_DRINK", src: null });
+  });
+
+  it("'Only this one' is a manual choice that survives rules", () => {
+    const id = db.select().from(transactions).where(eq(transactions.externalId, "a")).get()!.id;
+    applyCategoryChoice(db, { id, category: "TRAVEL" });
+    expect(cat("a")).toEqual({ cat: "TRAVEL", src: "manual" });
+    setTransactionCategory(db, id, null);
   });
 
   it("re-sync does not undo overrides", () => {

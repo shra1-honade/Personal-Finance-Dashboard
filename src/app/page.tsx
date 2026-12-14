@@ -8,12 +8,18 @@ import { Empty, Notice, PageHeader, Panel, btn } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
+/** "Chase", "Chase and Amex", "Chase, SoFi and Amex". */
+function listNames(names: string[]) {
+  const u = [...new Set(names)];
+  return u.length <= 1 ? (u[0] ?? "") : `${u.slice(0, -1).join(", ")} and ${u.at(-1)}`;
+}
+
 function syncedAgo(iso: string | null, now: Date) {
   if (!iso) return "not synced yet";
   const mins = Math.round((now.getTime() - Date.parse(iso)) / 60_000);
   if (mins < 2) return "synced just now";
   if (mins < 60) return `synced ${mins} minutes ago`;
-  if (mins < 48 * 60) return `synced ${Math.round(mins / 60)} hours ago`;
+  if (mins < 48 * 60) { const h = Math.round(mins / 60); return `synced ${h} ${h === 1 ? "hour" : "hours"} ago`; }
   return `synced ${Math.round(mins / 1440)} days ago`;
 }
 
@@ -39,7 +45,7 @@ export default async function Overview() {
       <PageHeader
         title="Overview"
         lede={connections.length
-          ? <>{today}. {connections.length} {connections.length === 1 ? "connection" : "connections"}, {syncedAgo(lastSync, now)}.</>
+          ? <>{today}. {listNames(connections.map((c) => c.institutionName))}, {syncedAgo(lastSync, now)}.</>
           : today}
       />
 

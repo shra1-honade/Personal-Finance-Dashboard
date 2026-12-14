@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { ChevronRight, ShoppingBag } from "lucide-react";
 import { formatCents } from "@/lib/money";
-import { Empty } from "@/components/ui";
+import { Empty, linkAction } from "@/components/ui";
 import type { SpendingData } from "./load";
 
 /** Horizontal bars in plain HTML: one series, one hue, direct value labels. Open a row for detail. */
@@ -38,7 +38,7 @@ export function SpendingView({ data }: { data: SpendingData }) {
                   </li>
                 ))}
                 <li className="pt-1">
-                  <Link href={`/transactions?category=${encodeURIComponent(r.slug)}&kind=expense&from=${monthStart}`} className="inline-flex min-h-11 items-center font-medium text-accent hover:underline sm:min-h-0">See transactions</Link>
+                  <Link href={`/transactions?category=${encodeURIComponent(r.slug)}&kind=expense&from=${monthStart}`} className={linkAction}>See transactions</Link>
                 </li>
               </ul>
             </details>

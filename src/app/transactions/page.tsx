@@ -6,7 +6,7 @@ import { formatCents } from "@/lib/money";
 import { prettyDetailed } from "@/finance/spending";
 import { CategorySelect } from "@/components/category-select";
 import { Search, SearchX } from "lucide-react";
-import { Empty, PageHeader, btn, field, fieldLabel } from "@/components/ui";
+import { Empty, PageHeader, btn, dataLink, field, fieldLabel, link } from "@/components/ui";
 import { SearchShortcut } from "@/components/search-shortcut";
 
 export const dynamic = "force-dynamic";
@@ -98,7 +98,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
         {rows.length === 0 ? (
           <div className="p-5">
             <Empty icon={SearchX} title="No transactions match these filters">
-              Try a shorter search or a wider date range. <Link href="/transactions" className="font-medium text-accent hover:underline">Clear all filters</Link>
+              Try a shorter search or a wider date range. <Link href="/transactions" className={link}>Clear all filters</Link>
             </Empty>
           </div>
         ) : (
@@ -125,7 +125,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
                       </td>
                       <td className="px-3 py-2.5">
                         <div className="flex flex-wrap items-center gap-2">
-                          <Link href={`/transactions?q=${encodeURIComponent(merchant)}`} className="font-medium hover:underline">{merchant}</Link>
+                          <Link href={`/transactions?q=${encodeURIComponent(merchant)}`} className={dataLink}>{merchant}</Link>
                           {r.pending ? <span className="rounded bg-panel-2 px-1.5 py-px text-[11px] font-medium text-muted">Pending</span> : null}
                         </div>
                         {r.detailed !== r.slug && <div className="text-xs text-muted">{prettyDetailed(r.detailed, r.slug)}</div>}

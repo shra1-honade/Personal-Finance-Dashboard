@@ -15,7 +15,13 @@ export function SyncButton() {
           setBusy(true); setMsg(null);
           try {
             const res = await fetch("/api/sync", { method: "POST" });
-            setMsg(res.ok ? "Synced just now" : "Sync failed. Try again.");
+            if (!res.ok) { setMsg("Sync failed on the server. Check its logs, then try again."); return; }
+            const { results } = (await res.json()) as { results: { institution: string; ok: boolean; newRows?: number }[] };
+            const failed = results.filter((r) => !r.ok).map((r) => r.institution);
+            const added = results.reduce((s, r) => s + (r.newRows ?? 0), 0);
+            setMsg(failed.length
+              ? `${failed.join(" and ")} didn't sync. If it says to sign in again, reconnect it; otherwise try again.`
+              : added ? `Synced. ${added} new ${added === 1 ? "transaction" : "transactions"}.` : "Synced. Nothing new.");
             router.refresh();
           } catch { setMsg("Sync failed. Check the server is running."); }
           finally { setBusy(false); }

@@ -3,7 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ChevronRight, Info } from "lucide-react";
 import { formatCents } from "@/lib/money";
-import { Status } from "@/components/ui";
+import { Definitions, Status, linkAction } from "@/components/ui";
 import type { PaycheckData } from "./index";
 
 const DAY = 86_400_000;
@@ -62,7 +62,7 @@ export function PaycheckView({ data }: { data: PaycheckData }) {
                 The most you could save is {pct(targetCheck.maxTarget)}. A target of <strong className="font-semibold">{pct(targetCheck.suggested)}</strong> leaves
                 {" "}{pct(targetCheck.maxTarget - targetCheck.suggested)} of pay for groceries, gas and everything else.
               </p>
-              <Link href="/settings#target" className="inline-flex min-h-11 items-center font-medium text-accent hover:underline sm:min-h-0">Review target</Link>
+              <Link href="/settings#target" className={linkAction}>Review target</Link>
             </div>
           )}
         </div>
@@ -107,10 +107,13 @@ export function PaycheckView({ data }: { data: PaycheckData }) {
               </tbody>
             </table>
           </div>
-          <p className="max-w-[80ch] text-xs text-muted">
-            Kept is income minus spending, as a share of income; the target is graded on it. It can be lower than what you
-            moved to savings when bills like rent were paid from money already in checking. Card payments and transfers between your accounts aren&apos;t spending.
-          </p>
+          <Definitions items={[
+            { term: "Allowance", text: <>What you can spend this paycheck and still save {pct(target)}: {pct(1 - target)} of the pay that came in.</> },
+            { term: "Even pace", text: "The allowance spread evenly over the 14 days. A day above the dashed line isn't a problem on its own; the total is what counts." },
+            { term: "Spending", text: "Purchases and bills. Card payments, transfers between your accounts and money moved to savings aren't spending." },
+            { term: "Kept", text: <>Income minus spending, as a share of income. The {pct(target)} target is graded on it. It can be lower than what you moved to savings when a bill like rent came out of money already in checking.</> },
+            { term: "Moved to savings", text: "Transfers that landed in a savings account during the pay period." },
+          ]} />
         </div>
       )}
     </div>

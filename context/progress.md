@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-14 (session 7)_
+_Last updated: 2026-12-14 (session 8)_
 
 ## Done
 - **2026-12-12 · M0 scaffold**: schema and migration, atomic ingest, demo provider (12 months), Plaid provider (untested), widgets (net worth, spending by category, cash flow), transactions page, 18 tests, Docker, CI. Branch `ccr-565f3527-4qvw2d`.
@@ -25,6 +25,17 @@ _Last updated: 2026-12-14 (session 7)_
   - Transactions "Show more" paging and the `/` shortcut to search.
 
   axe: 0 violations (was 1 serious on phone). 60 tests.
+- **2026-12-14 · impeccable distill, clarify, layout and polish, then a second critique** (32/40, up from 27):
+  - Recurring charges are grouped into Bills and Subscriptions, with the repeated text removed and whole rows tappable.
+  - One link style for actions and one for data links (`link`, `dataLink`, `linkAction` in `ui.tsx`).
+  - A "How these numbers work" disclosure (`Definitions`) replaces the footnotes.
+  - Cash flow moved into the left column so the two columns balance.
+  - The page subtitle names the banks, and the net-worth chart has a scale.
+  - Sync feedback names any bank that failed and counts rows that are really new.
+  - **Bug fixed:** after "Every … charge", deleting the rule left the clicked row on the old category. It's now `applyCategoryChoice` in `rules.ts`, with tests.
+  - Form fields all share one height.
+
+  62 tests.
 
 ## In progress
 - Nothing.
@@ -47,7 +58,7 @@ _Last updated: 2026-12-14 (session 7)_
 7. Is "saved" = income − spending (current) or = moved to savings ÷ income? Check against real data.
 
 ## Known gaps
-- Remaining impeccable P3s (not done): recurring list repeats cadence and account (F12), uneven column heights on the overview (F13), "connection" wording (F14), definitions scattered in footnotes (F15), net-worth chart has no scale (F16), three link styles (F17). Day-strip columns are 19px wide on phones; the arrow keys and readout cover it.
+- impeccable P3s left after the second critique: day-strip columns are 19px wide on phones (arrow keys and readout cover it); Settings shows two primary buttons when suggesting a target; the Insights "typical allowance" ($939) differs slightly from this paycheck's ($930) because it averages paychecks.
 - CSV formats were inferred, not verified against real exports. Detection is header-based, so check the preview on first import.
 - CSV-imported and (future) Plaid-synced copies of the same account would double count. Needs a merge step at M1.
 - Plaid flow not run against the sandbox (no keys; plaid.com is blocked in the cloud sandbox).

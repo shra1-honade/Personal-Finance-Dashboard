@@ -56,3 +56,6 @@ Ran the impeccable skill's `critique` on the Overview. It was a single-context r
 - The column is now called **"Kept"**: income − spending ÷ income, which is what the target is graded on. It sits next to "Moved to savings". This answers the confusing "Saved −3% / $750 to savings" row. Open question 7 (which definition to grade on) stays open until real data is in.
 - The suggested target is the most you could save (1 − fixed bills ÷ income), minus 10% of pay for everyday spending, rounded down to 5% (`src/finance/target.ts`).
 - The dashboard Insights card leaves out the `paycheck-*` insights because the hero already states them; the chat still gets them.
+
+### 2026-12-14: "Every … charge" leaves the clicked row rule-owned
+Before, the clicked row was also marked manual, so deleting the rule left it behind, against the promise that deleting a rule restores the bank's category. Now only "Only this one" makes a manual choice.

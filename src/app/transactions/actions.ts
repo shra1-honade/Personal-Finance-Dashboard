@@ -1,14 +1,10 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/db/client";
-import { deleteRule, setTransactionCategory, upsertRule } from "@/finance/rules";
+import { applyCategoryChoice, deleteRule } from "@/finance/rules";
 
 export async function recategorize(input: { id: number; category: string; merchantPattern?: string }) {
-  const db = getDb();
-  let changed = 1;
-  if (input.merchantPattern) changed = upsertRule(db, input.merchantPattern, input.category);
-  // The edited row is a manual choice either way, so it beats any rule.
-  setTransactionCategory(db, input.id, input.category);
+  const changed = applyCategoryChoice(getDb(), input);
   revalidatePath("/", "layout");
   return { changed };
 }

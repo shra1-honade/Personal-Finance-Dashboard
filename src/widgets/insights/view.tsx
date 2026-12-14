@@ -3,7 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ChevronRight, MessageSquareText, Sparkles } from "lucide-react";
 import type { Insight, Severity } from "@/finance/insights";
-import { Empty, TONE, type Tone } from "@/components/ui";
+import { Empty, TONE, linkAction, type Tone } from "@/components/ui";
 
 const TONE_OF: Record<Severity, Tone> = { alert: "bad", warning: "warn", info: "info", good: "good" };
 
@@ -40,11 +40,11 @@ export function InsightsView({ data }: { data: { insights: Insight[]; max: numbe
         <span className="flex flex-wrap items-center gap-x-4">
           {hidden > 0 && (
             <button type="button" onClick={() => setAll((v) => !v)} aria-expanded={all}
-                    className="inline-flex min-h-11 items-center font-medium text-accent hover:underline sm:min-h-8">
+                    className={linkAction}>
               {all ? "Show fewer" : `Show ${hidden} more`}
             </button>
           )}
-          <Link href="/chat" className="inline-flex min-h-11 items-center gap-1.5 font-medium text-accent hover:underline sm:min-h-8">
+          <Link href="/chat" className={linkAction}>
             <MessageSquareText aria-hidden className="size-4" />Ask about these
           </Link>
         </span>

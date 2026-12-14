@@ -36,6 +36,12 @@ The **pay-period strip** on *This paycheck*: the open period drawn as fourteen d
 - When recurring bills make the target unreachable, the paycheck panel and Settings say so once and offer a reachable target (most you could save, minus 10% of pay for everyday spending, rounded down to 5%).
 - Scrollable tables are focusable regions; touch targets are at least 44px below `sm`.
 
+## Links
+- `link`: actions ("Review target", "Show 3 more"), in the accent color.
+- `dataLink`: text that is data and filters something (a merchant name), in ink.
+- Both underline on hover. Standalone footer links use `linkAction` (44px tap target on phones).
+- Explanations of how numbers are calculated go in a `Definitions` disclosure, not footnotes.
+
 ## Rules kept
 - Status is always icon + word (lucide icons); color only reinforces it.
 - Charts: one axis, validated series slots, no entry animation (motion only answers an action, 150 ms).

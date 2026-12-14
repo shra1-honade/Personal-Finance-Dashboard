@@ -10,8 +10,14 @@ export const btn = {
   quiet:
     "inline-flex items-center gap-1 rounded text-sm font-medium text-accent underline-offset-4 hover:underline disabled:opacity-50",
 };
+/** The one inline-link style: accent, medium weight, underline on hover. Used for every text link. */
+export const link = "font-medium text-accent underline-offset-4 hover:underline";
+/** A text link or text button that stands alone in a footer row: same look, 44px tap target on phones. */
+/** A link whose text is data (a merchant name): ink, underline on hover. */
+export const dataLink = "font-medium text-ink underline-offset-4 hover:underline";
+export const linkAction = `${link} inline-flex min-h-11 items-center gap-1.5 sm:min-h-8`;
 export const field =
-  "min-h-11 sm:min-h-0 rounded-md border border-line bg-panel px-3 py-2 text-sm text-ink placeholder:text-muted transition-colors duration-150 hover:border-muted/60 focus:border-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-[var(--focus)]";
+  "h-11 sm:h-[38px] rounded-md border border-line bg-panel px-3 py-2 text-sm text-ink placeholder:text-muted transition-colors duration-150 hover:border-muted/60 focus:border-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-[var(--focus)]";
 export const fieldLabel = "flex flex-col gap-1.5 text-[13px] font-medium text-muted";
 
 export function PageHeader({ title, lede, actions }: { title: string; lede?: ReactNode; actions?: ReactNode }) {
@@ -81,5 +87,24 @@ export function Empty({ icon: Icon, title, children }: { icon: LucideIcon; title
       <p className="font-medium">{title}</p>
       {children && <div className="max-w-[60ch] text-sm text-muted">{children}</div>}
     </div>
+  );
+}
+
+/** Plain-language definitions, disclosed on demand instead of footnotes scattered under each number. */
+export function Definitions({ summary = "How these numbers work", items }: { summary?: string; items: { term: string; text: ReactNode }[] }) {
+  return (
+    <details className="group text-[13px]">
+      <summary className={`${linkAction} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
+        <Info aria-hidden className="size-4" />{summary}
+      </summary>
+      <dl className="mt-2 grid max-w-[80ch] gap-x-6 gap-y-2 rounded-lg bg-panel-2 px-4 py-3 sm:grid-cols-[max-content_1fr]">
+        {items.map((d) => (
+          <div key={d.term} className="contents">
+            <dt className="font-medium">{d.term}</dt>
+            <dd className="text-muted">{d.text}</dd>
+          </div>
+        ))}
+      </dl>
+    </details>
   );
 }
